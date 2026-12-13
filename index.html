@@ -597,7 +597,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">版本 r21（2026-12-13）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r22（2026-12-13）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -4131,7 +4131,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   for (var t = 0; t < 34; t++) {
     var suit = t < 27 ? ['wan', 'tong', 'tiao'][Math.floor(t / 9)] : t < 31 ? 'wind' : ['zhong', 'fa', 'white'][t - 31];
     faces.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 136" class="tile-face" data-suit="' +
-      suit + '" aria-hidden="true" focusable="false">' + draw(t) + '</svg>');
+      suit + '" aria-hidden="true" focusable="false"><g transform="translate(8 10) scale(.84)">' + draw(t) + '</g></svg>');
   }
 
   var corner = '<g class="fortune-corner"><path fill="#e52122" d="M0 0H56L0 56Z"/>' +
