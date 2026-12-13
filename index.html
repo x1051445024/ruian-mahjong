@@ -2402,11 +2402,37 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         self._connectCancel = function () {
           if (!settled) { settled = true; reject(new Error(self.closeReason || '连接已关闭')); }
         };
-        self._connectTimer = setTimeout(function () { self._closed('PeerJS 连接超时'); }, 30000);
+        self._connectTimer = setTimeout(function () {
+          self._closed(self.role === 'host' ? 'PeerJS 连接超时' : '连接房主超时，请确认房主在线且房间码正确');
+        }, 30000);
+        /* 信令断开不等于房间失效：公共信令会回收空闲连接，必须重连保住房间码。 */
+        self._reconnectPeer = function () {
+          if (self.isClosed || !self.peer || self.peer.destroyed) return;
+          try { if (self.peer.disconnected) self.peer.reconnect(); } catch (e) { /* 下次事件再试 */ }
+        };
+        peer.on('disconnected', function () { self._reconnectPeer(); });
+        if (root.document && root.document.addEventListener) {
+          self._visHandler = function () {
+            if (root.document.visibilityState === 'visible') self._reconnectPeer();
+          };
+          root.document.addEventListener('visibilitychange', self._visHandler);
+        }
         peer.on('close', function () { self._closed('PeerJS 已关闭'); });
         peer.on('error', function (err) {
-          var text = 'PeerJS 出错：' + (err && err.type ? err.type : (err && err.message) || '未知错误');
-          if (err && err.type === 'unavailable-id') text = '房间码已被占用，请重新生成';
+          var type = err && err.type;
+          if (type === 'peer-unavailable' && self.role !== 'host' && !self.isOpen) {
+            var miss = '房间不存在或房主不在线，请确认房间码';
+            if (!settled) { settled = true; reject(new Error(miss)); }
+            self._closed(miss);
+            return;
+          }
+          if (type === 'network' || type === 'server-error' || type === 'socket-error' ||
+              type === 'socket-closed' || type === 'disconnected') {
+            self._reconnectPeer();
+            return;
+          }
+          var text = 'PeerJS 出错：' + (type || (err && err.message) || '未知错误');
+          if (type === 'unavailable-id') text = '房间码已被占用，请重新生成';
           if (!settled) { settled = true; reject(new Error(text)); }
           self._closed(text);
         });
@@ -2420,13 +2446,19 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
             try { conn = peer.connect(self.peerId(), { reliable: true }); }
             catch (err) { self._closed('PeerJS 连接失败：' + err.message); return; }
             self.conn = conn;
+            /* 客人侧等数据通道真正打开才算连接成功，避免假“已连接”。 */
+            self._resolveConnect = function () {
+              if (!settled) { settled = true; resolve(self.peerId()); }
+            };
             self._bindConn(conn);
-            if (!settled) { settled = true; resolve(self.peerId()); }
           }
         });
         if (self.role === 'host') {
           peer.on('connection', function (conn) {
-            if (self.isClosed || self.conn) { try { conn.close(); } catch (e) { /* ignore */ } return; }
+            if (self.isClosed) { try { conn.close(); } catch (e) { /* ignore */ } return; }
+            if (self.conn && self.conn.open) { try { conn.close(); } catch (e) { /* ignore */ } return; }
+            /* 旧的未打开连接是上一次失败尝试，换新连接继续迎接客人。 */
+            if (self.conn) { try { self.conn.close(); } catch (e) { /* ignore */ } }
             self.conn = conn;
             self._bindConn(conn);
           });
@@ -2437,10 +2469,21 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   PeerJsTransport.prototype._bindConn = function (conn) {
     var self = this;
-    conn.on('open', function () {
+    function connOpened() {
+      if (self.conn !== conn || self.isClosed) return;
       if (self._connectTimer) { clearTimeout(self._connectTimer); self._connectTimer = null; }
+      if (self._resolveConnect) { var r = self._resolveConnect; self._resolveConnect = null; r(); }
       self._opened();
-    });
+    }
+    function connFailed(reason) {
+      if (self.conn !== conn || self.isClosed) return;
+      if (self.isOpen) { self._closed(reason); return; }
+      /* 通道打开前失败：房主清掉这次尝试继续等下一位客人，客人直接报错。 */
+      self.conn = null;
+      try { conn.close(); } catch (e) { /* ignore */ }
+      if (self.role !== 'host') self._closed(reason === '连接出错' ? '连接房主失败，请重试或改用手动信令码' : reason);
+    }
+    conn.on('open', connOpened);
     conn.on('data', function (d) {
       var msg = d;
       if (typeof d === 'string') {
@@ -2448,12 +2491,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       }
       self._deliver(msg);
     });
-    conn.on('close', function () { self._closed('连接已关闭'); });
-    conn.on('error', function () { self._closed('连接出错'); });
-    if (conn.open) {
-      if (self._connectTimer) { clearTimeout(self._connectTimer); self._connectTimer = null; }
-      self._opened();
-    }
+    conn.on('close', function () { connFailed('连接已关闭'); });
+    conn.on('error', function () { connFailed('连接出错'); });
+    if (conn.open) connOpened();
   };
 
   PeerJsTransport.prototype.send = function (msg) {
@@ -2466,6 +2506,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (this._connectCancel) this._connectCancel();
     if (this._loadCancel) this._loadCancel();
     if (this._connectTimer) { clearTimeout(this._connectTimer); this._connectTimer = null; }
+    if (this._visHandler && root.document && root.document.removeEventListener) {
+      root.document.removeEventListener('visibilitychange', this._visHandler);
+      this._visHandler = null;
+    }
     try { if (this.conn) this.conn.close(); } catch (e) { /* ignore */ }
     try { if (this.peer) this.peer.destroy(); } catch (e2) { /* ignore */ }
   };
@@ -2805,7 +2849,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         this._sendWelcome(seat);
         this.broadcast();
         if (this.state.phase === 'ended') this._sendSettled(seat);
-        this._emit({ type: 'join', seat: seat, name: this.seats[seat].name });
+        if (!this.seats[seat].helloSeen) {
+          this.seats[seat].helloSeen = true;
+          this._emit({ type: 'join', seat: seat, name: this.seats[seat].name });
+        }
         break;
       case 'action':
         this.applyAction(seat, msg);
@@ -3239,7 +3286,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       self.onEvent({ type: 'close', reason: reason || '连接已关闭' });
     });
     this.transport.onOpen(function () {
-      self.transport.send({ type: 'hello', name: self.name });
+      /* 入座握手重发：首条 hello 若在房主挂载前丢失，靠重发补上，收到 welcome 即停。 */
+      var tries = 0;
+      function sayHello() {
+        if (self.closed || self.seat != null) return;
+        self.transport.send({ type: 'hello', name: self.name });
+        tries++;
+        if (tries < 6) self._helloTimer = setTimeout(sayHello, 2500);
+      }
+      sayHello();
     });
   }
 
@@ -3355,6 +3410,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   GuestSession.prototype.close = function () {
     this.closed = true;
+    if (this._helloTimer) { clearTimeout(this._helloTimer); this._helloTimer = null; }
     this.voiceInbox.clear();
     this.transport.close();
   };
@@ -5227,10 +5283,17 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       $('host-peer-status').className = 'status err';
       $('host-peer-status').textContent = err.message + '（可改用手动信令码）';
     });
-    t.onOpen(function () { hostAddGuest(t); });
+    t.onOpen(function () {
+      hostAddGuest(t);
+      $('host-peer-status').className = 'status';
+      $('host-peer-status').textContent = '客人已加入；可再点「创建房间」为下一位客人开新房间码';
+    });
     t.onClose(function (reason) {
-      if (!t.isOpen) return;
+      var idx = hostTransports.indexOf(t);
+      if (idx >= 0) hostTransports.splice(idx, 1);
       toast('PeerJS 连接关闭：' + (reason || ''));
+      $('host-peer-status').className = 'status err';
+      $('host-peer-status').textContent = '房间连接已关闭（' + (reason || '') + '），请重新创建房间';
       renderHostSeats();
     });
   }
@@ -5380,11 +5443,20 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var seq = beginJoin(t);
     joinStatus('正在连接房间 ' + room + ' …');
     t.connect().then(function () {
-      if (joinCurrent(seq, t)) joinStatus('已连接，等待房主开始…');
+      if (joinCurrent(seq, t)) joinStatus('已连接，正在入座…');
     }, function (err2) {
       if (joinCurrent(seq, t)) joinStatus(err2.message + '（可改用手动信令码）', true);
     });
-    t.onOpen(function () { if (joinCurrent(seq, t)) { joinPending = false; startGuestSession(t); } });
+    t.onOpen(function () {
+      if (!joinCurrent(seq, t)) return;
+      joinPending = false;
+      startGuestSession(t);
+      setTimeout(function () {
+        if (joinCurrent(seq, t) && mode !== 'guest' && !t.isClosed) {
+          joinStatus('已连通但房主未确认入座：请确认房主房间仍开启、双方版本一致，然后重试', true);
+        }
+      }, 16000);
+    });
     t.onClose(function (reason) {
       if (joinCurrent(seq, t)) { joinPending = false; if (mode !== 'guest') joinStatus('连接关闭：' + (reason || ''), true); }
     });
