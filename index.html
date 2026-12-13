@@ -375,15 +375,16 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 /* 象牙牌面：高光、倒角、厚侧边与落地阴影。 */
 .tile {
   --tile-width: var(--tw);
-  --tile-depth: 4px;
+  --tile-depth: min(5px, var(--tile-width) * .08);
   position: relative; isolation: isolate;
   width: var(--tile-width); height: calc(var(--tile-width) * 1.38); flex: 0 0 auto;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  border: 1px solid #d2d7cd; border-radius: calc(var(--tile-width) * .092);
-  background: linear-gradient(130deg,#fff 48%,#f3f6ef);
-  box-shadow: inset 1px 1px 1px white, inset -1px -2px 1px #b1c5b688,
-    0 var(--tile-depth) 0 #bccdc2, 0 calc(var(--tile-depth) * 1.9) 0 #11b352,
-    0 calc(var(--tile-depth) * 2.25) 0 #03603b, 0 calc(var(--tile-depth) * 2.6) 5px #00191599;
+  border: 1px solid #c6d1c6; border-radius: calc(var(--tile-width) * .105);
+  background: linear-gradient(180deg, #fff 24%, #fcfbf8 78%, #f2f1eb);
+  box-shadow: inset 1px 1px 1px #fff, inset -1px -2px 1px #c7cfc588,
+    0 calc(var(--tile-depth) * .7) 0 #d8dfd5, 0 var(--tile-depth) 0 #acbbae,
+    0 calc(var(--tile-depth) * 1.35) 0 #83cf57, 0 calc(var(--tile-depth) * 1.95) 0 #32ad46,
+    0 calc(var(--tile-depth) * 2.3) 0 #076334, 0 calc(var(--tile-depth) * 2.6) 5px #00191599;
   line-height: 1; font-weight: 700; color: #2b3d43;
   transition: transform .14s ease-out, box-shadow .14s, filter .14s;
 }
@@ -597,7 +598,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">版本 r22（2026-12-13）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r23（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -4020,20 +4021,27 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 (function (root) {
   'use strict';
 
-  var ink = '#101312', blue = '#124b9b', green = '#00724b', red = '#c82025';
+  var ink = '#0c1019', blue = '#103982', green = '#075e30', red = '#c7171b';
   var font = "'MJXingkai','STKaiti','KaiTi','Kaiti SC',serif";
   var fontTC = "'MJXingkaiTC','STKaiti','KaiTi','Kaiti SC','DFKai-SB',serif";
 
-  function glyph(text, color, size, baseline) {
-    var family = '萬東發'.includes(text) ? fontTC : font;
-    return '<text x="50" y="' + baseline + '" text-anchor="middle" font-family="' + family +
-      '" font-weight="normal" font-size="' + size + '" fill="' + color + '" stroke="' + color +
-      '" stroke-width="' + (size * .055).toFixed(1) + '" stroke-linejoin="round" paint-order="stroke">' + text + '</text>';
-  }
+  // 按内嵌字形的实际墨迹范围校正横纵比例、基线和加粗量，给「萬」留出独立的一行。
+  var numerals = [
+    [.85, .86, 61, 6], [.84, .71, 55, 6], [.85, .62, 52, 6],
+    [.73, .55, 51, 5], [.77, .56, 49, 4], [.77, .54, 49, 6],
+    [.81, .62, 51, 6], [.79, .68, 55, 6], [.73, .52, 49, 6]
+  ];
+  var honors = [
+    [.89, 1.10, 108, 4], [1.06, 1.09, 106, 4], [.95, 1.20, 110, 5],
+    [.91, 1.20, 111, 5], [1.10, 1.14, 108, 5], [.93, 1.13, 108, 4]
+  ];
 
-  function strokes(path, color, width) {
-    return '<path d="' + path + '" stroke="' + color + '" stroke-width="' + width +
-      '" stroke-linecap="square" stroke-linejoin="round" fill="none"/>';
+  function glyph(text, color, metrics) {
+    var family = '萬東發'.includes(text) ? fontTC : font;
+    var tilt = text === '四' ? 'skewY(-5) ' : '';
+    return '<text transform="translate(50 ' + metrics[2] + ') ' + tilt + 'scale(' + metrics[0] + ' ' + metrics[1] +
+      ')" text-anchor="middle" font-family="' + family + '" font-weight="normal" font-size="100" fill="' + color +
+      '" stroke="' + color + '" stroke-width="' + metrics[3] + '" stroke-linejoin="round" paint-order="stroke">' + text + '</text>';
   }
 
   function circle(x, y, r, color) {
@@ -4041,33 +4049,38 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function pip(x, y, r, color) {
-    return '<g class="pip">' + circle(x, y, r, color) + circle(x, y, r * .80, '#fff') +
-      circle(x, y, r * .60, color) + circle(x, y, r * .36, '#fff') + circle(x, y, r * .20, color) + '</g>';
+    return '<g class="pip">' + circle(x, y, r, color) + circle(x, y, r * .71, '#fff') +
+      circle(x, y, r * .56, color) + circle(x, y, r * .33, '#fff') + circle(x, y, r * .21, color) + '</g>';
   }
 
   function rosette() {
     var petals = '';
     for (var i = 0; i < 12; i++) {
       petals += '<path transform="rotate(' + i * 30 + ' 50 68)" fill="' + (i % 2 ? green : blue) +
-        '" d="M50 31Q65 40 50 49Q35 40 50 31Z"/>';
+        '" fill-rule="evenodd" d="M50 29C61 32 58 40 50 46C42 40 39 32 50 29ZM50 33Q55 36 50 41Q45 36 50 33Z"/>';
     }
-    return circle(50, 68, 49, green) + circle(50, 68, 42, '#fff') + petals + pip(50, 68, 21, red);
+    return circle(50, 68, 49, green) + circle(50, 68, 43, '#fff') +
+      circle(50, 68, 41, green) + circle(50, 68, 40, '#fff') + petals + pip(50, 68, 20, red);
   }
 
   function bird() {
-    return '<g class="bird">' +
-      '<path fill="' + red + '" d="M29 25Q13 23 6 36L29 32M32 24Q40 5 65 7L44 26Z"/>' +
-      '<path fill="' + green + '" d="M29 37C14 24 39 9 48 26Q53 36 43 43Q58 48 79 35Q78 57 68 71L91 115Q67 103 56 84L64 128Q45 112 40 88C12 79 9 56 29 37Z"/>' +
-      '<path fill="#009966" stroke="#fff8e5" stroke-width="3" d="M30 63Q36 50 54 52L89 43Q68 78 39 76Q25 75 30 63Z"/>' +
-      strokes('M37 66L63 57', '#fff8e5', 3) + circle(34, 29, 6, '#fff8e5') + circle(33, 29, 3.5, ink) +
-      strokes('M30 88L24 103M14 106L35 102M39 94L35 111L24 116', red, 5) + '</g>';
+    return '<g class="bird" fill="' + green + '" transform="translate(-2 3.4) scale(1.06 .95)">' +
+      '<path fill="' + red + '" d="M32 26Q21 23 12 35L33 32ZM34 20Q29 12 35 6L43 15Q55 6 67 7L49 23Z"/>' +
+      '<path d="M40 70Q22 64 7 42Q3 59 15 70L5 67Q9 79 22 81L13 84Q26 91 41 77Z"/>' +
+      '<path d="M46 78Q48 111 73 131L69 109Q75 116 86 120L65 70Z"/>' +
+      '<path fill="none" stroke="' + red + '" stroke-width="4" stroke-linecap="round" d="M39 80L28 95L14 97M28 95L21 103M49 85L40 104L30 110M40 104L43 110"/>' +
+      '<path d="M35 39C19 29 33 10 47 17Q57 21 54 37Q50 48 61 55L68 76C59 96 31 91 27 72Q24 59 35 39Z"/>' +
+      '<path fill="#fff" d="M32 34Q41 38 49 31Q40 48 38 62Q32 55 37 41ZM11 53Q19 65 27 68Q18 69 11 53ZM55 89L66 115Q58 106 55 89M64 85L78 111Q69 104 64 85Z"/>' +
+      '<path stroke="#fff" stroke-width="2.5" d="M39 69C46 49 72 47 94 22Q94 40 84 48L95 43Q93 55 78 63L90 61Q82 74 58 78Q39 82 39 69Z"/>' +
+      '<path fill="#fff" d="M48 63Q66 55 82 39Q73 55 48 63M47 69Q68 63 85 52Q73 66 47 69M50 74L77 66Q69 74 50 74Z"/>' +
+      circle(40, 27, 6, '#fff') + circle(39, 27, 3.5, ink) + '</g>';
   }
 
-  function stick(x, y, height, color, angle) {
+  function stick(x, y, height, color, width, angle) {
     return '<g class="stick" transform="translate(' + x + ' ' + y + ') rotate(' + (angle || 0) +
-      ') scale(' + (angle ? .92 : height === 54 ? 1.12 : 1.42) + ' ' + height / 40 + ')" fill="' + color + '">' +
-      '<path d="M-11 -20H11V-13H7V-3H11V3H7V13H11V20H-11V13H-7V3H-11V-3H-7V-13H-11Z"/>' +
-      '<path stroke="#fff9cd" stroke-width="3.4" d="M-3 -14V-4M-3 4V14"/></g>';
+      ') scale(' + width / 20 + ' ' + height / 40 + ')" fill="' + color + '">' +
+      '<path d="M-6 -20H6Q10 -20 10 -16V-13L7 -11V-5L10 -3V3L7 5V11L10 13V16Q10 20 6 20H-6Q-10 20 -10 16V13L-7 11V5L-10 3V-3L-7 -5V-11L-10 -13V-16Q-10 -20 -6 -20Z"/>' +
+      '<path stroke="#fff" stroke-linecap="round" stroke-width="2.6" d="M-2 -15V-4M-2 3V15"/></g>';
   }
 
   function eightBamboo() {
@@ -4075,20 +4088,35 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var innerAngle = Math.atan(24 / 42) * 180 / Math.PI;
     var innerLen = Math.hypot(24, 42);
     function row(cy, direction) {
-      return stick(16, cy, 54, green, 0) +
-        stick(38, cy + direction, innerLen, green, direction * innerAngle) +
-        stick(62, cy + direction, innerLen, green, -direction * innerAngle) +
-        stick(84, cy, 54, green, 0);
+      return stick(16, cy, 54, green, 17) +
+        stick(38, cy + direction, innerLen, green, 14, direction * innerAngle) +
+        stick(62, cy + direction, innerLen, green, 14, -direction * innerAngle) +
+        stick(84, cy, 54, green, 17);
     }
     return row(37, 1) + row(99, -1);
   }
 
-  // 每行给出横坐标，行之间等距。六筒、七筒、八筒与同点数的条子排法不同。
-  var pair = [27, 73], triple = [19, 50, 81];
-  var dots = [null, null, [[50], [50]], [[21], [50], [79]], [pair, pair], [pair, [50], pair],
-    [pair, pair, pair], [[18], [50], [82], pair, pair], [pair, pair, pair, pair], [triple, triple, triple]];
-  var bamboo = [null, null, dots[2], [[50], pair], dots[4], dots[5], [triple, triple],
-    [[50], triple, triple], null, dots[9]];
+  // 每行首项为 y，其余为各点的 x。七筒斜排与下方四点分别定位，避免压环。
+  var dots = [null, null,
+    [[35, 50], [101, 50]],
+    [[39, 21], [68, 50], [97, 79]],
+    [[37, 25, 75], [99, 25, 75]],
+    [[25, 25, 75], [68, 50], [111, 25, 75]],
+    [[26, 32, 68], [74, 32, 68], [110, 32, 68]],
+    [[21, 21], [37, 50], [53, 79], [84, 34, 66], [115, 34, 66]],
+    [[20, 34, 66], [52, 34, 66], [84, 34, 66], [116, 34, 66]],
+    [[29, 17, 50, 83], [68, 17, 50, 83], [107, 17, 50, 83]]
+  ];
+  var radii = [0, 0, 32, 19.5, 24, 24, 17.5, 15, 15.5, 15.5];
+  var bamboo = [null, null,
+    [[38, 50], [98, 50]],
+    [[38, 50], [98, 21, 79]],
+    [[38, 29, 71], [98, 29, 71]],
+    [[38, 22, 78], [68, 50], [98, 22, 78]],
+    [[38, 22, 50, 78], [98, 22, 50, 78]],
+    [[29, 50], [68, 22, 50, 78], [107, 22, 50, 78]], null,
+    [[29, 22, 50, 78], [68, 22, 50, 78], [107, 22, 50, 78]]
+  ];
   var palette = { b: blue, g: green, r: red };
   // 三筒蓝红绿，四筒、五筒对角蓝绿，七条、九条中列红。
   var dotColors = ['', '', 'gb', 'brg', 'bggb', 'bgrgb', 'ggrrrr', 'gggrrrr', 'bbbbbbbb', 'gggrrrbbb'];
@@ -4098,40 +4126,34 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (n === 1) return sticks ? bird() : rosette();
     if (sticks && n === 8) return eightBamboo();
     var rows = (sticks ? bamboo : dots)[n], colors = (sticks ? stickColors : dotColors)[n];
-    var radius = [0, 0, 34, 24, 26, 25, 24, 17, 19, 18][n];
-    var height = rows.length === 2 ? 49 : 34;
-    var edge = sticks ? (rows.length === 2 ? 36 : 27) : radius + 8;
     var result = '', index = 0;
-    rows.forEach(function (row, i) {
-      var y = Math.round(edge + i * (136 - edge * 2) / (rows.length - 1));
-      row.forEach(function (x) {
+    rows.forEach(function (row) {
+      var y = row[0];
+      for (var j = 1; j < row.length; j++) {
+        var x = row[j];
         var color = palette[colors[index++]];
-        if (sticks) {
-          result += stick(x, y, height, color);
-        } else {
-          result += pip(x, n === 7 ? [18, 36, 54, 83, 113][i] : y, radius, color);
-        }
-      });
+        if (!sticks) result += pip(x, y, radii[n], color);
+        else if (n >= 7) result += stick(x, y, 36, color, 18);
+        else result += stick(x, y, 55, color, n === 2 ? 28 : 22);
+      }
     });
     return result;
   }
 
   function draw(type) {
     var n = type % 9 + 1;
-    if (type < 9) return '<g transform="translate(-3 0) scale(1.06 1)">' +
-      glyph('一二三四伍六七八九'[type], ink, 88, 61) + glyph('萬', red, 88, 128) + '</g>';
+    if (type < 9) return glyph('一二三四伍六七八九'[type], ink, numerals[type]) + glyph('萬', red, [.91, .72, 119, 2.8]);
     if (type < 27) return pattern(n, type >= 18);
-    if (type === 33) return '<rect x="10" y="10" width="80" height="116" rx="3" fill="none" stroke="' + blue + '" stroke-width="8"/>' +
-      '<rect x="19" y="19" width="62" height="98" rx="2" fill="none" stroke="' + blue + '" stroke-width="2.5"/>';
-    return '<g transform="translate(-2 -14) scale(1.04 1.22)">' +
-      glyph('東南西北中發'[type - 27], type === 31 ? red : type === 32 ? green : ink, 116, 108) + '</g>';
+    if (type === 33) return '<rect x="12" y="13" width="76" height="110" rx="4" fill="none" stroke="' + blue + '" stroke-width="9"/>' +
+      '<rect x="21" y="22" width="58" height="92" rx="1" fill="none" stroke="' + blue + '" stroke-width="2"/>';
+    return glyph('東南西北中發'[type - 27], type === 31 ? red : type === 32 ? green : ink, honors[type - 27]);
   }
 
   var faces = [];
   for (var t = 0; t < 34; t++) {
     var suit = t < 27 ? ['wan', 'tong', 'tiao'][Math.floor(t / 9)] : t < 31 ? 'wind' : ['zhong', 'fa', 'white'][t - 31];
     faces.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 136" class="tile-face" data-suit="' +
-      suit + '" aria-hidden="true" focusable="false"><g transform="translate(8 10) scale(.84)">' + draw(t) + '</g></svg>');
+      suit + '" aria-hidden="true" focusable="false"><g transform="translate(8 10.88) scale(.84)">' + draw(t) + '</g></svg>');
   }
 
   var corner = '<g class="fortune-corner"><path fill="#e52122" d="M0 0H56L0 56Z"/>' +
