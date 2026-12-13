@@ -538,7 +538,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">版本 r18（2026-12-13）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r19（2026-12-13）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -1981,12 +1981,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var NET_VERSION = 2;
   var ROOM_PREFIX = 'ruianmj-';
   var PEERJS_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  /* 自有信令与 TURN 中继（房主服务器，2026-12-13 上线）：房间码先走自有信令，
+   * 连不上自动回退 PeerJS 公共信令；TURN 解决大陆移动网络 CGNAT 下直连打不通的问题。 */
+  var OWN_BROKER = { host: '116-62-202-150.sslip.io', port: 443, path: '/peerjs', secure: true };
   var ICE_SERVERS = [
     { urls: 'stun:stun.miwifi.com:3478' },
     { urls: 'stun:stun.chat.bilibili.com:3478' },
     { urls: 'stun:stun.qq.com:3478' },
     { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' }
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'turn:116.62.202.150:3478?transport=udp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' },
+    { urls: 'turn:116.62.202.150:3478?transport=tcp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' },
+    { urls: 'turns:116-62-202-150.sslip.io:5349?transport=tcp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' }
   ];
   var turnServer = null;
 
@@ -2008,7 +2014,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function iceServers() {
-    var list = ICE_SERVERS.map(function (s) { return { urls: s.urls }; });
+    var list = ICE_SERVERS.map(function (s) { return Object.assign({}, s); });
     if (turnServer) list.push(Object.assign({}, turnServer));
     return list;
   }
@@ -2408,30 +2414,50 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (self.isClosed) throw new Error('连接已关闭');
       return new Promise(function (resolve, reject) {
         var id = self.role === 'host' ? self.peerId() : undefined;
-        var peer;
-        try { peer = new Peer(id, { debug: 0, config: { iceServers: self.iceServers } }); }
-        catch (e) { reject(e); return; }
-        self.peer = peer;
         var settled = false;
+        var brokerFallbackTried = false;
         self._connectCancel = function () {
           if (!settled) { settled = true; reject(new Error(self.closeReason || '连接已关闭')); }
         };
         self._connectTimer = setTimeout(function () {
           self._closed(self.role === 'host' ? 'PeerJS 连接超时' : '连接房主超时，请确认房主在线且房间码正确');
-        }, 30000);
-        /* 信令服务器本身连不上（大陆网络常拦截境外信令）时尽早明确报错并引导手动码，
-         * 不要让用户对着“正在连接”干等 30 秒。 */
-        self._brokerTimer = setTimeout(function () {
-          if (!self._peerOpened && !self.isClosed) {
-            self._closed('信令服务器连不上（当前网络可能拦截境外信令），请改用手动信令码');
+        }, 45000);
+        /* 信令先走自有服务器，连不上自动回退 PeerJS 公共信令；两边都连不上才报错引导手动码。 */
+        function armBrokerTimer() {
+          if (self._brokerTimer) clearTimeout(self._brokerTimer);
+          self._brokerTimer = setTimeout(function () {
+            if (self._peerOpened || self.isClosed) return;
+            if (!brokerFallbackTried) { brokerFallbackTried = true; startPeer(false); return; }
+            self._closed('信令服务器连不上（当前网络可能拦截信令连接），请改用手动信令码');
+          }, 12000);
+        }
+        function startPeer(useOwnBroker) {
+          if (self.peer) { try { self.peer.destroy(); } catch (e) { /* ignore */ } self.peer = null; }
+          self._peerOpened = false;
+          self.conn = null;
+          var opts = { debug: 0, config: { iceServers: self.iceServers } };
+          if (useOwnBroker) {
+            opts.host = OWN_BROKER.host; opts.port = OWN_BROKER.port;
+            opts.path = OWN_BROKER.path; opts.secure = OWN_BROKER.secure;
           }
-        }, 15000);
+          var peer;
+          try { peer = new Peer(id, opts); }
+          catch (e) { if (!settled) { settled = true; reject(e); } return; }
+          self.peer = peer;
+          armBrokerTimer();
+          bindPeer(peer);
+        }
+        self._switchBroker = function () {
+          if (brokerFallbackTried || self.isClosed || self.isOpen) return false;
+          brokerFallbackTried = true;
+          startPeer(false);
+          return true;
+        };
         /* 信令断开不等于房间失效：公共信令会回收空闲连接，必须重连保住房间码。 */
         self._reconnectPeer = function () {
           if (self.isClosed || !self.peer || self.peer.destroyed) return;
           try { if (self.peer.disconnected) self.peer.reconnect(); } catch (e) { /* 下次事件再试 */ }
         };
-        peer.on('disconnected', function () { self._reconnectPeer(); });
         /* 定时巡检：移动端浏览器可能静默掐断信令 WebSocket 且不发 disconnected 事件，
          * 每 15 秒检查一次，断了就重连保住房间码。 */
         self._keepTimer = setInterval(function () { self._reconnectPeer(); }, 15000);
@@ -2441,10 +2467,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           };
           root.document.addEventListener('visibilitychange', self._visHandler);
         }
-        peer.on('close', function () { self._closed('PeerJS 已关闭'); });
+        function bindPeer(peer) {
+        peer.on('disconnected', function () { if (self.peer === peer) self._reconnectPeer(); });
+        peer.on('close', function () { if (self.peer === peer) self._closed('PeerJS 已关闭'); });
         peer.on('error', function (err) {
+          if (self.peer !== peer) return;
           var type = err && err.type;
           if (type === 'peer-unavailable' && self.role !== 'host' && !self.isOpen) {
+            /* 房主可能回退到了另一台信令服务器，先换一台再判房间不存在。 */
+            if (self._switchBroker && self._switchBroker()) return;
             var miss = '房间不存在或房主不在线，请确认房间码';
             if (!settled) { settled = true; reject(new Error(miss)); }
             self._closed(miss);
@@ -2461,7 +2492,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           self._closed(text);
         });
         peer.on('open', function () {
-          if (self.isClosed) return;
+          if (self.isClosed || self.peer !== peer) return;
           self._peerOpened = true;
           if (self._brokerTimer) { clearTimeout(self._brokerTimer); self._brokerTimer = null; }
           if (self.role === 'host') {
@@ -2481,7 +2512,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         });
         if (self.role === 'host') {
           peer.on('connection', function (conn) {
-            if (self.isClosed) { try { conn.close(); } catch (e) { /* ignore */ } return; }
+            if (self.isClosed || self.peer !== peer) { try { conn.close(); } catch (e) { /* ignore */ } return; }
             if (self.conn && self.conn.open) { try { conn.close(); } catch (e) { /* ignore */ } return; }
             /* 旧的未打开连接是上一次失败尝试，换新连接继续迎接客人。 */
             if (self.conn) { try { self.conn.close(); } catch (e) { /* ignore */ } }
@@ -2489,6 +2520,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
             self._bindConn(conn);
           });
         }
+        }
+        startPeer(true);
       });
     }).catch(function (err) { self._closed(err.message); throw err; });
   };
