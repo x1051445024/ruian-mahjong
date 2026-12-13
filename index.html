@@ -538,7 +538,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r17（2026-12-13）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -1965,6 +1965,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   'use strict';
 
   var SIGNAL_VERSION = 1;
+  /* 联机协议版本：hello/welcome 携带，房主客人不一致时明确提示刷新，避免旧缓存页面静默失败。 */
+  var NET_VERSION = 2;
   var ROOM_PREFIX = 'ruianmj-';
   var PEERJS_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
   var ICE_SERVERS = [
@@ -2411,6 +2413,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           try { if (self.peer.disconnected) self.peer.reconnect(); } catch (e) { /* 下次事件再试 */ }
         };
         peer.on('disconnected', function () { self._reconnectPeer(); });
+        /* 定时巡检：移动端浏览器可能静默掐断信令 WebSocket 且不发 disconnected 事件，
+         * 每 15 秒检查一次，断了就重连保住房间码。 */
+        self._keepTimer = setInterval(function () { self._reconnectPeer(); }, 15000);
         if (root.document && root.document.addEventListener) {
           self._visHandler = function () {
             if (root.document.visibilityState === 'visible') self._reconnectPeer();
@@ -2506,6 +2511,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (this._connectCancel) this._connectCancel();
     if (this._loadCancel) this._loadCancel();
     if (this._connectTimer) { clearTimeout(this._connectTimer); this._connectTimer = null; }
+    if (this._keepTimer) { clearInterval(this._keepTimer); this._keepTimer = null; }
     if (this._visHandler && root.document && root.document.removeEventListener) {
       root.document.removeEventListener('visibilitychange', this._visHandler);
       this._visHandler = null;
@@ -2811,6 +2817,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (!st || !st.transport) return;
     this._sendTo(seat, {
       type: 'welcome',
+      v: NET_VERSION,
       seat: seat,
       name: st.name,
       hostName: this.seats[this.hostSeat].name,
@@ -2845,6 +2852,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     switch (msg.type) {
       case 'hello':
         if (typeof msg.name !== 'string') return;
+        if (msg.v !== NET_VERSION) {
+          /* 旧版客人（多半是浏览器缓存了旧页面）：明确告知刷新，并释放座位。 */
+          var stOld = this.seats[seat];
+          var tOld = stOld && stOld.transport;
+          this._sendTo(seat, { type: 'bye', reason: '版本不一致：你的页面是旧版，请刷新页面到最新版后重新连接' });
+          if (tOld) {
+            setTimeout(function () {
+              if (stOld.transport === tOld) { try { tOld.close(); } catch (e) { /* ignore */ } }
+            }, 800);
+          }
+          return;
+        }
         if (msg.name) this.seats[seat].name = msg.name.slice(0, 12);
         this._sendWelcome(seat);
         this.broadcast();
@@ -3290,7 +3309,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var tries = 0;
       function sayHello() {
         if (self.closed || self.seat != null) return;
-        self.transport.send({ type: 'hello', name: self.name });
+        self.transport.send({ type: 'hello', v: NET_VERSION, name: self.name });
         tries++;
         if (tries < 6) self._helloTimer = setTimeout(sayHello, 2500);
       }
@@ -3305,6 +3324,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         if (!validSeat(msg.seat) || !record(msg.settings) || !four(msg.names, text) ||
             !text(msg.hostName) || !text(msg.name) || !finite(msg.claimSeconds) ||
             (this.seat != null && this.seat !== msg.seat)) return;
+        if (msg.v !== NET_VERSION) {
+          this.closed = true;
+          if (this._helloTimer) { clearTimeout(this._helloTimer); this._helloTimer = null; }
+          this.voiceInbox.clear();
+          this.transport.close();
+          this.onEvent({ type: 'close', reason: '版本不一致：房主页面是旧版，请让房主刷新页面到最新版后重新建房' });
+          return;
+        }
         this.seat = msg.seat;
         this.hostName = msg.hostName || '房主';
         this.settings = msg.settings || null;
@@ -3420,6 +3447,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     VOICE_LIMIT: VOICE_LIMIT,
     VoiceInbox: VoiceInbox,
     SIGNAL_VERSION: SIGNAL_VERSION,
+    NET_VERSION: NET_VERSION,
     ROOM_PREFIX: ROOM_PREFIX,
     PEERJS_URL: PEERJS_URL,
     ICE_SERVERS: ICE_SERVERS,
