@@ -399,7 +399,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   --voice-w: 88px; --voice-extra: 18px;
 }
 /* 信息框移到手牌左上方，底边随手牌高度与抬牌间距变化；听牌条显示与否都不改变它的位置。 */
-#me-info { left: 12px; bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap));
+#me-info { left: 12px; bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.2 + var(--me-gap));
   z-index: 6; width: var(--me-width);
   gap: 0 1px; padding: 2px 1px; font-size: 11px; line-height: 13px; }
 #me-info .avatar { width: 20px; height: 26px; margin-right: 1px; font-size: 17px; }
@@ -418,7 +418,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-melds { gap: 5px; }
 .seat-melds:empty, .seat-discards:empty, #my-discards:empty, #me-melds:empty, #me-info:empty { display: none; }
 .seat-backs { min-width: 0; }
-.seat-backs .tile.back { --tile-width: var(--back); flex-shrink: 1; min-width: 0; }
+.seat-backs .tile.back { --tile-width: var(--back); height: calc(var(--back) * 1.2); flex-shrink: 1; min-width: 0; }
 .side .seat-rack { top: 14%; height: 55%; flex-direction: column; overflow: visible; }
 /* 左右副露贴弃牌池外侧对齐，增宽时向桌外侧展开，避免压到牌河。 */
 #seat-left .seat-rack { left: auto; right: calc(75% + 3px); }
@@ -430,7 +430,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .side .seat-backs { min-height: var(--stack-min); }
 #seat-left .seat-backs { align-self: flex-end; }
 #seat-right .seat-backs { align-self: flex-start; }
-.side .seat-backs .back { width: calc(var(--back) * 1.65); height: var(--back); min-height: 5px; }
+.side .seat-backs .back { width: max(5px, calc(var(--back) * .34)); height: calc(var(--back) * 1.2); min-height: 5px; }
 /* 三家副露与各自弃牌池共用 --tw-s，同一视口下牌宽相同。 */
 #seat-top { --tw-s: min(42px, var(--usable-width) * .03625, (var(--h) * .20 / var(--rows, 2) - 4px) / 1.38); }
 .side { --tw-s: min(42px, var(--h) * .065, (var(--usable-width) * .17 / var(--rows, 2) - 4px) / 1.38); }
@@ -465,7 +465,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-discards, #my-discards { overflow: visible; }
 .seat-discards, #my-discards {
   --th-s: calc(var(--tw-s) * 1.38); position: absolute; display: grid; gap: 4px 2px;
-  grid-template-columns: repeat(6, var(--tw-s)); left: 50%; transform: translateX(-50%);
+  grid-template-columns: repeat(var(--cols, 6), var(--tw-s)); left: 50%; transform: translateX(-50%);
 }
 #my-discards { --tw-s: min(42px, var(--usable-width) * .03625, (var(--h) * .20 / var(--rows, 2) - 4px) / 1.38); }
 #seat-top .seat-discards { top: calc(10% + 5px); }
@@ -511,6 +511,12 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   transition: transform .14s ease-out, box-shadow .14s, filter .14s;
 }
 .tile-face { display: block; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+.tile.hand { height: calc(var(--tile-width) * 1.2); box-shadow: inset 0 1px 1px #fff, inset 0 -2px 1px #c7cfc588,
+  0 1px 0 #d8dfd5, 0 2px 0 #acbbae, 0 3px 0 #83cf57, 0 5px 0 #32ad46,
+  0 6px 0 #076334, 0 8px 5px #00191599; }
+.tile.hand::before, .tile.hand::after { content: ""; position: absolute; left: 2px; right: 2px; z-index: 2; pointer-events: none; }
+.tile.hand::before { bottom: 1px; height: 2px; background: linear-gradient(90deg, #83cf57, #32ad46 55%, #076334); }
+.tile.hand::after { top: 1px; height: 2px; background: linear-gradient(90deg, #4bbd45, #9de96d 50%, #4bbd45); }
 .tile.back { border-color: #88e995; background: repeating-linear-gradient(45deg,#01492530 0 1px,transparent 1px 4px),
   repeating-linear-gradient(-45deg,#b3f88730 0 1px,transparent 1px 4px),linear-gradient(135deg,#46dd64,#029746);
   box-shadow: inset 0 0 0 1px #048744,0 2px 0 #026a40,0 4px 0 #d4e7d7,0 6px 4px #00191399; }
@@ -531,7 +537,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   box-shadow: 0 0 10px #ffc848c9, 0 6px 12px #001b19b8;
 }
 /* 对家第二行以后的新弃牌贴着罗盘上沿，放大时以底边为锚点向上展开，避免压到罗盘。 */
-#seat-top .seat-discards .tile.new:nth-child(n+7) {
+#seat-top .seat-discards .tile.new.new-row {
   transform: translateY(-2px) rotate(0deg) scale(1.75);
   transform-origin: center bottom;
 }
@@ -549,7 +555,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #hint { position: absolute; bottom: 21%; left: 50%; transform: translateX(-50%); color: #dbf2dfb8; font-size: 12px; white-space: nowrap; }
 #hint:not(:empty)::before, #hint:not(:empty)::after { content: ''; display: inline-block; width: 30px; height: 1px; background: #dcffda66; vertical-align: middle; margin: 0 7px; }
 #bottom:has(#tenpai-bar:not(.hidden)) { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
-  gap: 4px; padding-bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap) + var(--me-height) + 4px); }
+  gap: 4px; padding-bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.2 + var(--me-gap) + var(--me-height) + 4px); }
 #tenpai-bar { position: relative; left: 1%; display: flex; align-items: center; gap: 8px; padding: 3px 8px;
   max-width: 64%; border-radius: 6px; background: #002822f5; white-space: nowrap; }
 #actions:not(:empty) ~ #tenpai-bar { max-width: calc(33% - var(--voice-extra)); }
@@ -960,7 +966,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r44（2026-12-14）</p>
+        <p class="foot">版本 r46（2026-12-15）</p>
       </footer>
     </div>
   </section>
@@ -4538,19 +4544,19 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 (function (root) {
   'use strict';
 
-  var ink = '#0c1019', blue = '#103982', green = '#075e30', red = '#c7171b';
+  var ink = '#090d14', blue = '#082d70', green = '#034c25', red = '#b30e17';
   var font = "'MJXingkai','STKaiti','KaiTi','Kaiti SC',serif";
   var fontTC = "'MJXingkaiTC','STKaiti','KaiTi','Kaiti SC','DFKai-SB',serif";
 
   // 按内嵌字形的实际墨迹范围校正横纵比例、基线和加粗量，给「萬」留出独立的一行。
   var numerals = [
     [.85, .86, 61, 6], [.84, .71, 55, 6], [.85, .62, 52, 6],
-    [.73, .55, 51, 5], [.77, .56, 49, 4], [.77, .54, 49, 6],
-    [.81, .62, 51, 6], [.79, .68, 55, 6], [.73, .52, 49, 6]
+    [.78, .55, 51, 8], [.77, .56, 49, 5], [.77, .54, 49, 8],
+    [.81, .62, 51, 8], [.79, .68, 55, 8], [.73, .52, 49, 8]
   ];
   var honors = [
     [.89, 1.10, 108, 4], [1.06, 1.09, 106, 4], [.95, 1.20, 110, 5],
-    [.91, 1.20, 111, 5], [1.10, 1.14, 108, 5], [.93, 1.13, 108, 4]
+    [.91, 1.20, 111, 5], [1.10, 1.14, 108, 6], [.93, 1.13, 108, 4]
   ];
 
   function glyph(text, color, metrics) {
@@ -4566,7 +4572,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function pip(x, y, r, color) {
-    return '<g class="pip">' + circle(x, y, r, color) + circle(x, y, r * .71, '#fff') +
+    return '<g class="pip"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '" stroke="' + color + '" stroke-width="2.8"/>' + circle(x, y, r * .71, '#fff') +
       circle(x, y, r * .56, color) + circle(x, y, r * .33, '#fff') + circle(x, y, r * .21, color) + '</g>';
   }
 
@@ -4574,7 +4580,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var petals = '';
     for (var i = 0; i < 12; i++) {
       petals += '<path transform="rotate(' + i * 30 + ' 50 68)" fill="' + (i % 2 ? green : blue) +
-        '" fill-rule="evenodd" d="M50 29C61 32 58 40 50 46C42 40 39 32 50 29ZM50 33Q55 36 50 41Q45 36 50 33Z"/>';
+        '" fill-rule="evenodd" stroke="' + (i % 2 ? green : blue) + '" stroke-width="1.4" stroke-linejoin="round" d="M50 29C61 32 58 40 50 46C42 40 39 32 50 29ZM50 33Q55 36 50 41Q45 36 50 33Z"/>';
     }
     return circle(50, 68, 49, green) + circle(50, 68, 43, '#fff') +
       circle(50, 68, 41, green) + circle(50, 68, 40, '#fff') + petals + pip(50, 68, 20, red);
@@ -4595,7 +4601,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function stick(x, y, height, color, width, angle) {
     return '<g class="stick" transform="translate(' + x + ' ' + y + ') rotate(' + (angle || 0) +
-      ') scale(' + width / 20 + ' ' + height / 40 + ')" fill="' + color + '">' +
+      ') scale(' + width / 20 + ' ' + height / 40 + ')" fill="' + color + '" stroke="' + color + '" stroke-width="1.15" stroke-linejoin="round">' +
       '<path d="M-6 -20H6Q10 -20 10 -16V-13L7 -11V-5L10 -3V3L7 5V11L10 13V16Q10 20 6 20H-6Q-10 20 -10 16V13L-7 11V5L-10 3V-3L-7 -5V-11L-10 -13V-16Q-10 -20 -6 -20Z"/>' +
       '<path stroke="#fff" stroke-linecap="round" stroke-width="2.6" d="M-2 -15V-4M-2 3V15"/></g>';
   }
@@ -4624,7 +4630,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     [[20, 34, 66], [52, 34, 66], [84, 34, 66], [116, 34, 66]],
     [[29, 17, 50, 83], [68, 17, 50, 83], [107, 17, 50, 83]]
   ];
+  // 小牌仍画五层圈，单独拉开七至九筒的点位，避免笔画加粗后相邻筒粘连。
+  var smallDots = [null, null, null, null, null, null, null,
+    [[19, 21], [35, 50], [51, 79], [89, 29, 71], [125, 29, 71]],
+    [[14.5, 28, 72], [50, 28, 72], [85.5, 28, 72], [121, 28, 72]],
+    [[16, 29, 68, 107], [68, 29, 68, 107], [120, 29, 68, 107]]
+  ];
   var radii = [0, 0, 32, 19.5, 24, 24, 17.5, 15, 15.5, 15.5];
+  var smallRadii = [0, 0, 32, 19.5, 24, 24, 13.5, 13.5, 13.5, 12.5];
   var bamboo = [null, null,
     [[38, 50], [98, 50]],
     [[38, 50], [98, 21, 79]],
@@ -4639,17 +4652,17 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var dotColors = ['', '', 'gb', 'brg', 'bggb', 'bgrgb', 'ggrrrr', 'gggrrrr', 'bbbbbbbb', 'gggrrrbbb'];
   var stickColors = ['', '', 'gg', 'ggg', 'gggg', 'ggrgg', 'gggggg', 'rgrggrg', '', 'grggrggrg'];
 
-  function pattern(n, sticks) {
+  function pattern(n, sticks, small) {
     if (n === 1) return sticks ? bird() : rosette();
     if (sticks && n === 8) return eightBamboo();
-    var rows = (sticks ? bamboo : dots)[n], colors = (sticks ? stickColors : dotColors)[n];
+    var rows = (sticks ? bamboo : small && smallDots[n] ? smallDots : dots)[n], colors = (sticks ? stickColors : dotColors)[n];
     var result = '', index = 0;
     rows.forEach(function (row) {
       var y = row[0];
       for (var j = 1; j < row.length; j++) {
         var x = row[j];
         var color = palette[colors[index++]];
-        if (!sticks) result += pip(x, y, radii[n], color);
+        if (!sticks) result += pip(x, y, small ? smallRadii[n] : radii[n], color);
         else if (n >= 7) result += stick(x, y, 36, color, 18);
         else result += stick(x, y, 55, color, n === 2 ? 28 : 22);
       }
@@ -4657,28 +4670,37 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return result;
   }
 
-  function draw(type) {
+  function draw(type, small) {
     var n = type % 9 + 1;
     if (type < 9) return glyph('一二三四伍六七八九'[type], ink, numerals[type]) + glyph('萬', red, [.91, .72, 119, 2.8]);
-    if (type < 27) return pattern(n, type >= 18);
+    if (type < 27) return pattern(n, type >= 18, small);
     if (type === 33) return '<rect x="12" y="13" width="76" height="110" rx="4" fill="none" stroke="' + blue + '" stroke-width="9"/>' +
       '<rect x="21" y="22" width="58" height="92" rx="1" fill="none" stroke="' + blue + '" stroke-width="2"/>';
     return glyph('東南西北中發'[type - 27], type === 31 ? red : type === 32 ? green : ink, honors[type - 27]);
   }
 
-  var faces = [];
+  var faces = [], smallFaces = [];
   for (var t = 0; t < 34; t++) {
     var suit = t < 27 ? ['wan', 'tong', 'tiao'][Math.floor(t / 9)] : t < 31 ? 'wind' : ['zhong', 'fa', 'white'][t - 31];
     faces.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 136" class="tile-face" data-suit="' +
       suit + '" aria-hidden="true" focusable="false"><g transform="translate(8 10.88) scale(.84)">' + draw(t) + '</g></svg>');
+    smallFaces.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 136" class="tile-face" data-suit="' +
+      suit + '" aria-hidden="true" focusable="false"><g transform="translate(8 10.88) scale(.84)">' + draw(t, true) + '</g></svg>');
   }
 
   var corner = '<g class="fortune-corner"><path fill="#e52122" d="M0 0H56L0 56Z"/>' +
     '<text x="16" y="25" text-anchor="middle" font-family="MJBrush,serif" font-size="26" fill="#fff">财</text></g>';
 
-  function tileFace(type, wildType) {
+  function tileFace(type, wildType, standing, small) {
     if (!Number.isInteger(type) || type < 0 || type >= faces.length) return '';
-    return type === wildType ? faces[type].replace('</svg>', corner + '</svg>') : faces[type];
+    var face = small ? smallFaces[type] : faces[type];
+    if (standing) {
+      face = face.replace('viewBox="0 0 100 136"', 'viewBox="0 0 100 120"')
+        .replace('<g transform="translate(8 10.88) scale(.84)">',
+          '<g transform="translate(-6.8 -8) scale(1.136 1)"><g transform="translate(8 10.88) scale(.84)">')
+        .replace('</svg>', '</g></svg>');
+    }
+    return type === wildType ? face.replace('</svg>', corner + '</svg>') : face;
   }
 
   if (typeof module === 'object' && module.exports) module.exports = { tileFace: tileFace };
@@ -5132,14 +5154,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return !!(view && view.wildTypes && view.wildTypes.indexOf(type) >= 0);
   }
 
-  function tileEl(type, size) {
+  function tileEl(type, size, standing) {
     var cls = 'tile';
     if (size) cls += ' ' + size;
+    if (standing) cls += ' hand';
     var d = el('div', cls);
     var suit = type < 27 ? ['wan', 'tong', 'tiao'][Math.floor(type / 9)] :
       type < 31 ? 'wind' : ['zhong', 'fa', 'white'][type - 31];
     d.className += ' t-' + suit;
-    d.innerHTML = window.tileFace(type, view && view.wildTypes[0]);
+    d.innerHTML = window.tileFace(type, view && view.wildTypes[0], !!standing, size === 'xs' || size === 's');
     if (isWild(type)) d.className += ' wild';
     d.setAttribute('data-type', String(type));
     d.setAttribute('aria-label', E.typeName(type) + (isWild(type) ? '（财神）' : ''));
@@ -5163,12 +5186,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function renderDiscards(disc, q) {
     disc.textContent = '';
-    disc.setAttribute('style', '--rows:' + Math.max(2, Math.ceil(view.discards[q].length / 6)));
+    var tableWidth = $('table').clientWidth || window.innerWidth || 844;
+    var cols = Math.max(6, Math.min(10, Math.floor((tableWidth * .92 + 2) / 38)));
+    disc.setAttribute('style', '--cols:' + cols + ';--rows:' + Math.max(2, Math.ceil(view.discards[q].length / cols)));
     var last = view.lastDiscard;
     view.discards[q].forEach(function (tile, index, list) {
       var node = tileEl(tile.type, q === mySeat ? 'xs' : 's');
       if (last && last.from === q && last.type === tile.type && index === list.length - 1) {
         node.classList.add('new');
+        if (index >= cols) node.classList.add('new-row');
       }
       disc.appendChild(node);
     });
@@ -5410,7 +5436,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     box.classList.toggle('restricted', !!restricted);
     for (var k = 0; k < hand.length; k++) {
       var t = hand[k];
-      var node = tileEl(t.type);
+      var node = tileEl(t.type, null, true);
       if (view.lastDraw && k === hand.length - 1) node.className += ' new';
       if (!legal) node.className += ' disabled';
       else if (legal.indexOf(t.type) < 0) node.className += ' disabled illegal';
