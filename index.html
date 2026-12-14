@@ -399,7 +399,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   --voice-w: 88px; --voice-extra: 18px;
 }
 /* 信息框移到手牌左上方，底边随手牌高度与抬牌间距变化；听牌条显示与否都不改变它的位置。 */
-#me-info { left: 12px; bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.2 + var(--me-gap));
+#me-info { left: 12px; bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap));
   z-index: 6; width: var(--me-width);
   gap: 0 1px; padding: 2px 1px; font-size: 11px; line-height: 13px; }
 #me-info .avatar { width: 20px; height: 26px; margin-right: 1px; font-size: 17px; }
@@ -418,7 +418,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-melds { gap: 5px; }
 .seat-melds:empty, .seat-discards:empty, #my-discards:empty, #me-melds:empty, #me-info:empty { display: none; }
 .seat-backs { min-width: 0; }
-.seat-backs .tile.back { --tile-width: var(--back); height: calc(var(--back) * 1.2); flex-shrink: 1; min-width: 0; }
+.seat-backs .tile.back { --tile-width: var(--back); flex-shrink: 1; min-width: 0; }
 .side .seat-rack { top: 14%; height: 55%; flex-direction: column; overflow: visible; }
 /* 左右副露贴弃牌池外侧对齐，增宽时向桌外侧展开，避免压到牌河。 */
 #seat-left .seat-rack { left: auto; right: calc(75% + 3px); }
@@ -430,7 +430,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .side .seat-backs { min-height: var(--stack-min); }
 #seat-left .seat-backs { align-self: flex-end; }
 #seat-right .seat-backs { align-self: flex-start; }
-.side .seat-backs .back { width: max(5px, calc(var(--back) * .34)); height: calc(var(--back) * 1.2); min-height: 5px; }
+.side .seat-backs .back { width: calc(var(--back) * 1.65); height: var(--back); min-height: 5px; }
 /* 三家副露与各自弃牌池共用 --tw-s，同一视口下牌宽相同。 */
 #seat-top { --tw-s: min(42px, var(--usable-width) * .03625, (var(--h) * .20 / var(--rows, 2) - 4px) / 1.38); }
 .side { --tw-s: min(42px, var(--h) * .065, (var(--usable-width) * .17 / var(--rows, 2) - 4px) / 1.38); }
@@ -511,12 +511,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   transition: transform .14s ease-out, box-shadow .14s, filter .14s;
 }
 .tile-face { display: block; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
-.tile.hand { height: calc(var(--tile-width) * 1.2); box-shadow: inset 0 1px 1px #fff, inset 0 -2px 1px #c7cfc588,
-  0 1px 0 #d8dfd5, 0 2px 0 #acbbae, 0 3px 0 #83cf57, 0 5px 0 #32ad46,
-  0 6px 0 #076334, 0 8px 5px #00191599; }
-.tile.hand::before, .tile.hand::after { content: ""; position: absolute; left: 2px; right: 2px; z-index: 2; pointer-events: none; }
-.tile.hand::before { bottom: 1px; height: 2px; background: linear-gradient(90deg, #83cf57, #32ad46 55%, #076334); }
-.tile.hand::after { top: 1px; height: 2px; background: linear-gradient(90deg, #4bbd45, #9de96d 50%, #4bbd45); }
 .tile.back { border-color: #88e995; background: repeating-linear-gradient(45deg,#01492530 0 1px,transparent 1px 4px),
   repeating-linear-gradient(-45deg,#b3f88730 0 1px,transparent 1px 4px),linear-gradient(135deg,#46dd64,#029746);
   box-shadow: inset 0 0 0 1px #048744,0 2px 0 #026a40,0 4px 0 #d4e7d7,0 6px 4px #00191399; }
@@ -555,7 +549,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #hint { position: absolute; bottom: 21%; left: 50%; transform: translateX(-50%); color: #dbf2dfb8; font-size: 12px; white-space: nowrap; }
 #hint:not(:empty)::before, #hint:not(:empty)::after { content: ''; display: inline-block; width: 30px; height: 1px; background: #dcffda66; vertical-align: middle; margin: 0 7px; }
 #bottom:has(#tenpai-bar:not(.hidden)) { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
-  gap: 4px; padding-bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.2 + var(--me-gap) + var(--me-height) + 4px); }
+  gap: 4px; padding-bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap) + var(--me-height) + 4px); }
 #tenpai-bar { position: relative; left: 1%; display: flex; align-items: center; gap: 8px; padding: 3px 8px;
   max-width: 64%; border-radius: 6px; background: #002822f5; white-space: nowrap; }
 #actions:not(:empty) ~ #tenpai-bar { max-width: calc(33% - var(--voice-extra)); }
@@ -966,7 +960,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r46（2026-12-15）</p>
+        <p class="foot">版本 r47（2026-12-15）</p>
       </footer>
     </div>
   </section>
@@ -4691,15 +4685,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var corner = '<g class="fortune-corner"><path fill="#e52122" d="M0 0H56L0 56Z"/>' +
     '<text x="16" y="25" text-anchor="middle" font-family="MJBrush,serif" font-size="26" fill="#fff">财</text></g>';
 
-  function tileFace(type, wildType, standing, small) {
+  function tileFace(type, wildType, small) {
     if (!Number.isInteger(type) || type < 0 || type >= faces.length) return '';
     var face = small ? smallFaces[type] : faces[type];
-    if (standing) {
-      face = face.replace('viewBox="0 0 100 136"', 'viewBox="0 0 100 120"')
-        .replace('<g transform="translate(8 10.88) scale(.84)">',
-          '<g transform="translate(-6.8 -8) scale(1.136 1)"><g transform="translate(8 10.88) scale(.84)">')
-        .replace('</svg>', '</g></svg>');
-    }
     return type === wildType ? face.replace('</svg>', corner + '</svg>') : face;
   }
 
@@ -5154,15 +5142,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return !!(view && view.wildTypes && view.wildTypes.indexOf(type) >= 0);
   }
 
-  function tileEl(type, size, standing) {
+  function tileEl(type, size) {
     var cls = 'tile';
     if (size) cls += ' ' + size;
-    if (standing) cls += ' hand';
     var d = el('div', cls);
     var suit = type < 27 ? ['wan', 'tong', 'tiao'][Math.floor(type / 9)] :
       type < 31 ? 'wind' : ['zhong', 'fa', 'white'][type - 31];
     d.className += ' t-' + suit;
-    d.innerHTML = window.tileFace(type, view && view.wildTypes[0], !!standing, size === 'xs' || size === 's');
+    d.innerHTML = window.tileFace(type, view && view.wildTypes[0], size === 'xs' || size === 's');
     if (isWild(type)) d.className += ' wild';
     d.setAttribute('data-type', String(type));
     d.setAttribute('aria-label', E.typeName(type) + (isWild(type) ? '（财神）' : ''));
@@ -5436,7 +5423,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     box.classList.toggle('restricted', !!restricted);
     for (var k = 0; k < hand.length; k++) {
       var t = hand[k];
-      var node = tileEl(t.type, null, true);
+      var node = tileEl(t.type);
       if (view.lastDraw && k === hand.length - 1) node.className += ' new';
       if (!legal) node.className += ' disabled';
       else if (legal.indexOf(t.type) < 0) node.className += ' disabled illegal';
