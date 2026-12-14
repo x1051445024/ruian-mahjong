@@ -195,7 +195,7 @@ button, .tile { touch-action: manipulation; }
 #lobby-tiles .tile:last-child { transform: translate(-5%, 4%) rotate(15deg); }
 .title { margin: 0; font: 400 78px/1.15 MJTitle, KaiTi, serif; text-shadow: 0 4px 2px #04261dd6; }
 .menu { display: grid; gap: 18px; min-width: 0; }
-.lobby-wrap :is(button, label) svg {
+.lobby-wrap :is(button, label) svg, .history-head svg {
   width: 1.15em; height: 1.15em; flex: none;
   fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -565,8 +565,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .settle-seat { display: grid; grid-template-rows: 1fr auto auto; padding: 0 4px; text-align: center; }
 .settle-seat + .settle-seat { border-left: 1px solid var(--line); }
 .settle-seat strong { font-size: 26px; line-height: 1.3; }
-.settle-grid .pos { color: #f7d081; }
-.settle-grid .neg { color: #b6d4d4; }
+.settle-grid .pos, .history-table .pos { color: #f7d081; }
+.settle-grid .neg, .history-table .neg { color: #b6d4d4; }
 .settle-total { font-size: 13px; color: var(--muted); }
 .settle-ranks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 10px; }
 .settle-ranks > :first-child { color: var(--gold-light); }
@@ -581,6 +581,81 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   padding: 10px 22px 12px; border-top: 1px solid var(--line); background: #082b2459;
 }
 #settle-actions .btn { padding: 8px; border-radius: 8px; font-size: 16px; }
+#settle-actions:has(#btn-settle-history:not(.hidden)) { grid-template-columns: 2fr 2fr 1fr; }
+#settle-actions #btn-settle-history { color: var(--gold-light); border-color: #e6c47775; }
+
+/* 战绩与大厅共用方向，从牌桌打开时随牌桌旋转。 */
+#modal-history {
+  --history-w: calc(100vw - 24px - var(--safe-l) - var(--safe-r));
+  --history-h: calc(100dvh - 24px - var(--safe-t) - var(--safe-b));
+  width: min(668px, var(--history-w)); max-width: none; max-height: var(--history-h);
+  margin: auto; padding: 0; overflow: hidden; border-radius: 12px;
+  font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+#modal-history[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#modal-history::backdrop { background: #001a19cf; backdrop-filter: blur(5px); }
+.history-head {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 20px;
+  background: #082b2459; border-bottom: 1px solid var(--line);
+}
+#history-title { margin: 0; font-size: 21px; letter-spacing: 0; flex: none; }
+#history-meta { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+.history-head button {
+  display: grid; place-items: center; padding: 0; width: 44px; height: 44px; flex: none;
+  background: none; border: none; color: var(--gold-light); font-size: 19px;
+}
+#btn-history-back { margin-left: -12px; }
+#history-list, #history-detail { overflow: auto; overscroll-behavior: contain; }
+#modal-history button:focus-visible { outline-offset: -4px; }
+.history-empty { text-align: center; padding: 36px 20px; color: var(--muted); }
+.history-item {
+  display: grid; align-items: center; grid-template-columns: 1fr auto 16px; gap: 3px 16px;
+  width: 100%; padding: 14px 20px; text-align: left; border: none; background: none; color: var(--ink);
+}
+.history-item + .history-item { border-top: 1px solid var(--line); }
+.history-item::after {
+  content: ''; grid-area: 1 / 3 / 4; width: 8px; height: 8px; transform: rotate(45deg);
+  border-top: 2px solid var(--gold); border-right: 2px solid var(--gold);
+}
+.history-time, .history-players { grid-column: 1 / 3; font-size: 13px; color: var(--muted); }
+.history-item strong { color: var(--gold-light); font-size: 17px; }
+.history-item b { color: var(--gold); font-size: 21px; }
+.history-item:is(:hover, :focus-visible), .history-head button:hover { background: #f8e7b10e; }
+.history-ranks {
+  list-style: none; margin: 0; padding: 16px 8px; text-align: center;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.history-ranks li { display: grid; grid-template-rows: auto 1fr auto; gap: 2px; padding-inline: 5px; }
+.history-ranks li + li { border-left: 1px solid var(--line); }
+.history-ranks span { font-size: 12px; color: var(--muted); }
+.history-ranks li:first-child, .history-ranks li:first-child span { color: var(--gold); }
+.history-ranks b { font-size: 20px; }
+.history-table { width: 100%; table-layout: fixed; text-align: center; border-spacing: 0; }
+.history-table caption { padding: 5px; font-size: 13px; color: var(--gold-light); background: #092e25; }
+.history-table th, .history-table td { padding: 6px 2px; border-bottom: 1px solid var(--line); }
+.history-table th { font-weight: 500; font-size: 13px; }
+.history-table thead { position: sticky; top: 0; background: #245343; }
+.history-table th:first-child { width: 8%; color: var(--muted); }
+.history-table th:nth-child(2) { width: 24%; }
+.history-table tr:nth-child(even) td, .history-table tr:nth-child(even) th { background: #062f283d; }
+.history-table td:nth-child(n+3) { font-weight: 600; }
+.history-table small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+@media (orientation: portrait) {
+  #modal-history.from-table {
+    --history-w: calc(100dvh - 24px - var(--safe-t) - var(--safe-b));
+    --history-h: calc(100vw - 24px - var(--safe-l) - var(--safe-r));
+    inset: 50% auto auto 50%; margin: 0; transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+@media (max-width: 520px) {
+  #modal-history:not(.from-table) { font-size: 13px; }
+  .history-head { padding: 3px 4px 3px 12px; gap: 2px; }
+  #history-title { font-size: 18px; }
+  #history-meta { font-size: 12px; }
+  .history-item { padding: 12px 14px; gap: 3px 8px; }
+  .history-ranks b { font-size: 16px; }
+  .history-ranks { padding: 12px 0; }
+}
 #chow-options { display: flex; flex-direction: column; gap: 12px; }
 #chow-options .btn { padding: 14px; }
 .chow-opt { display: flex; justify-content: center; align-items: center; gap: 5px; padding-bottom: 4px; }
@@ -768,6 +843,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2"/><rect width="16" height="12" x="4" y="8" rx="2"/></svg>
             单机练习
           </button>
+          <button id="btn-history" aria-haspopup="dialog" aria-controls="modal-history">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.74 3.03L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
+            战绩
+          </button>
           <button id="btn-restore" class="hidden">恢复上次牌局</button>
           <button id="btn-reconnect" class="hidden">重连牌局</button>
         </div>
@@ -786,7 +865,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r35（2026-12-14）</p>
+        <p class="foot">版本 r36（2026-12-14）</p>
       </footer>
     </div>
   </section>
@@ -999,6 +1078,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         </div>
         <footer id="settle-actions">
           <button id="btn-next-hand" class="btn primary">下一局</button>
+          <button id="btn-settle-history" class="btn ghost hidden" aria-haspopup="dialog" aria-controls="modal-history">查看本场战绩</button>
           <button id="btn-settle-lobby" class="btn ghost">退出</button>
         </footer>
       </div>
@@ -1015,6 +1095,21 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       </div>
     </div>
   </section>
+
+  <dialog id="modal-history" class="modal-card" aria-labelledby="history-title">
+    <header class="history-head">
+      <button id="btn-history-back" class="hidden" aria-label="返回战绩列表" title="返回战绩列表">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <h2 id="history-title">战绩</h2>
+      <span id="history-meta"></span>
+      <button id="btn-history-close" aria-label="关闭战绩" title="关闭战绩" autofocus>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+    <div id="history-list"></div>
+    <div id="history-detail" class="hidden"></div>
+  </dialog>
 </div>
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -4515,6 +4610,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var NAME_KEY = 'ruianmj.name.v1';
   var HOST_KEY = 'ruianmj.host.v3';
   var GUEST_KEY = 'ruianmj.guests.v3';
+  var HISTORY_KEY = 'ruianmj.history.v1';
   var KIND_NAMES = { standard: '五搭一对', eightPairs: '八对', threeJokers: '三财神' };
 
   function $(id) { return document.getElementById(id); }
@@ -4623,6 +4719,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var handStreak = 0;
   var recording = null;
   var guestRoom = null;
+  var matchRecord = null;
   var storageWarning = false;
 
   function readRecord(key) {
@@ -4634,6 +4731,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (value == null) window.localStorage.removeItem(key);
       else window.localStorage.setItem(key, JSON.stringify(value));
     } catch (e) {
+      if (key === HISTORY_KEY) return toast('本机存储不可用，本场战绩未保存');
       if (!storageWarning) toast('本机存储不可用，刷新后可能无法恢复牌局');
       storageWarning = true;
     }
@@ -4642,6 +4740,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function saveHost() {
     if (mode !== 'host' || !host || host.closed) return;
     var data = host.snapshot();
+    data.matchRecord = matchRecord;
     data.savedAt = Date.now();
     writeRecord(HOST_KEY, data);
   }
@@ -4666,7 +4765,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var rooms = guestRooms().filter(function (r) {
       return r.mode !== guestRoom.mode || r.code !== guestRoom.code;
     });
-    if (token) rooms.unshift({ mode: guestRoom.mode, code: guestRoom.code, token: token });
+    if (token) {
+      guestRoom.token = token;
+      rooms.unshift({ mode: guestRoom.mode, code: guestRoom.code, token: token, matchRecord: matchRecord });
+    }
     writeRecord(GUEST_KEY, rooms.length ? rooms : null);
   }
 
@@ -5448,6 +5550,177 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     schedule();
   }
 
+  /* ---------- 本机战绩 ---------- */
+
+  function ranking(scores) {
+    return [0, 1, 2, 3].sort(function (a, b) { return (scores[b] - scores[a]) || (a - b); });
+  }
+
+  function handMethod(r) {
+    if (r.type === 'draw') return '流局';
+    if (r.robbedKong) return '抢杠胡';
+    if (r.tianhu) return '天胡';
+    if (r.dihu) return '地胡';
+    if (r.kongDraw) return '杠上开花';
+    return r.selfDraw ? '自摸' : '点炮胡';
+  }
+
+  function fourScores(values) {
+    return Array.isArray(values) && values.length === 4 && values.every(Number.isFinite);
+  }
+
+  function validMatchRecord(m) {
+    function validNames(names) {
+      return Array.isArray(names) && names.length === 4 && names.every(function (n) { return typeof n === 'string'; });
+    }
+    if (!m || !Array.isArray(m.hands) || !m.hands.length || m.hands.length > 16 ||
+        !m.hands.every(function (h, i) {
+          return h === null || (h && h.no === i + 1 && validNames(h.names) && typeof h.method === 'string' &&
+            (h.winner === null || [0, 1, 2, 3].indexOf(h.winner) >= 0) && fourScores(h.payments) && fourScores(h.scores));
+        })) return false;
+    return m.endedAt == null || (Number.isFinite(m.endedAt) && validNames(m.names) && fourScores(m.scores) &&
+      fourScores(m.ranking) && m.ranking.join() === ranking(m.scores).join());
+  }
+
+  function loadHistory() {
+    var list = readRecord(HISTORY_KEY);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (m) {
+      return validMatchRecord(m) && m.endedAt != null;
+    }).sort(function (a, b) { return b.endedAt - a.endedAt; });
+  }
+
+  function recordSettlement(r, names, payments, scores) {
+    var no = r.matchPlayed;
+    if (!Number.isInteger(no) || no < 1 || !Number.isInteger(r.matchHands) || no > r.matchHands ||
+        no > 16 || !fourScores(payments) || !fourScores(scores)) return;
+    var matchNo = view && view.matchNo || 1;
+    if (!matchRecord || matchRecord.matchNo !== matchNo) {
+      matchRecord = { matchNo: matchNo, hands: [] };
+    }
+    // 恢复牌局和客人重连时会重发当前结算。按大局内局号覆盖，已入榜的大局不再写入。
+    if (matchRecord.endedAt != null) return;
+    var players = names.map(function (name, seat) {
+      return info && info.ai && info.ai[seat] ? '电脑' + (seat + 1) : name;
+    });
+    matchRecord.hands[no - 1] = {
+      no: no, winner: r.type === 'draw' ? null : r.winner, method: handMethod(r),
+      payments: payments.slice(), scores: scores.slice(), names: players
+    };
+    if (r.matchOver && no === r.matchHands) {
+      matchRecord.endedAt = Date.now();
+      matchRecord.names = players;
+      matchRecord.scores = scores.slice();
+      matchRecord.ranking = ranking(scores);
+      writeRecord(HISTORY_KEY, [matchRecord].concat(loadHistory()).slice(0, 20));
+    }
+    // 只附在本机的恢复信息上，不放入引擎 state 或发往对端的消息。
+    if (mode === 'host') saveHost();
+    if (mode === 'guest' && guestRoom) rememberGuest(guestRoom.token);
+  }
+
+  function signed(n) { return (n > 0 ? '+' : '') + n; }
+
+  function matchDate(m) {
+    var d = new Date(m.endedAt);
+    function pad(n) { return String(n).padStart(2, '0'); }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function openHistoryModal() {
+    var modal = $('modal-history');
+    if (modal.showModal) modal.showModal();
+    else modal.open = true;
+  }
+
+  function closeHistoryModal() {
+    var modal = $('modal-history');
+    if (modal.close) modal.close();
+    else modal.open = false;
+  }
+
+  function openHistory() {
+    var list = $('history-list');
+    var records = loadHistory();
+    list.textContent = '';
+    if (!records.length) list.appendChild(el('p', 'history-empty', '还没有战绩，打完一个大局后会记录在这里'));
+    records.forEach(function (m) {
+      var seat = m.ranking[0];
+      var item = el('button', 'history-item');
+      item.appendChild(el('span', 'history-time', matchDate(m) + ' · ' + m.hands.length + ' 局'));
+      item.appendChild(el('strong', null, '冠军 ' + m.names[seat]));
+      item.appendChild(el('b', null, signed(m.scores[seat]) + ' 分'));
+      item.appendChild(el('span', 'history-players', m.names.join(' · ')));
+      item.addEventListener('click', function () { showHistoryDetail(m, item); });
+      list.appendChild(item);
+    });
+    showHistoryList();
+    openHistoryModal();
+    list.scrollTop = 0;
+  }
+
+  var historyItem = null;
+  function showHistoryList() {
+    $('modal-history').classList.remove('from-table');
+    $('history-title').textContent = '战绩';
+    $('history-meta').textContent = '';
+    $('btn-history-back').classList.add('hidden');
+    $('history-detail').classList.add('hidden');
+    $('history-list').classList.remove('hidden');
+    if (historyItem) historyItem.focus();
+    historyItem = null;
+  }
+
+  function showHistoryDetail(m, item) {
+    historyItem = item;
+    var modal = $('modal-history');
+    modal.classList.toggle('from-table', !item);
+    $('history-list').classList.add('hidden');
+    $('btn-history-back').classList.toggle('hidden', !item);
+    $('history-title').textContent = '本场战绩';
+    $('history-meta').textContent = matchDate(m) + ' · ' + m.hands.length + ' 局';
+    var body = $('history-detail');
+    body.textContent = '';
+    var ranks = el('ol', 'history-ranks');
+    ranks.setAttribute('aria-label', '最终排名');
+    m.ranking.forEach(function (seat, i) {
+      var rank = el('li');
+      rank.appendChild(el('span', null, '第' + (i + 1) + '名'));
+      rank.appendChild(el('strong', null, m.names[seat]));
+      rank.appendChild(el('b', null, signed(m.scores[seat]) + ' 分'));
+      ranks.appendChild(rank);
+    });
+    body.appendChild(ranks);
+    var table = el('table', 'history-table');
+    table.appendChild(el('caption', null, '逐局收支（含杠分） / 累计分'));
+    var head = el('tr');
+    ['局', '胡牌'].concat(m.names).forEach(function (name) { head.appendChild(el('th', null, name)); });
+    table.appendChild(el('thead')).appendChild(head);
+    var rows = table.appendChild(el('tbody'));
+    for (var i = 0; i < m.hands.length; i++) {
+      var h = m.hands[i];
+      var row = rows.appendChild(el('tr'));
+      row.appendChild(el('th', null, i + 1));
+      if (!h) {
+        row.appendChild(el('td', null, '未收到结算')).colSpan = 5;
+        continue;
+      }
+      var win = row.appendChild(el('td', null, h.winner == null ? h.method : h.names[h.winner]));
+      if (h.winner != null) win.appendChild(el('small', null, h.method));
+      for (var q = 0; q < 4; q++) {
+        var pay = h.payments[q];
+        var cell = row.appendChild(el('td', pay > 0 ? 'pos' : (pay < 0 ? 'neg' : null), signed(pay)));
+        cell.appendChild(el('small', null, signed(h.scores[q])));
+      }
+    }
+    body.appendChild(table);
+    body.classList.remove('hidden');
+    if (!modal.open) openHistoryModal();
+    if (item) $('btn-history-back').focus();
+    body.scrollTop = 0;
+  }
+
   /* ---------- 结算弹窗 ---------- */
 
   function tilesFromCounts(counts) {
@@ -5497,14 +5770,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }
     var grid = el('div', 'settle-grid');
     grid.setAttribute('aria-label', '本局收支 / 累计总分');
-    var scores = evt.scores || (view && view.scores) || [0, 0, 0, 0];
+    var scores = fourScores(r.matchScores) ? r.matchScores : evt.scores || (view && view.scores) || [0, 0, 0, 0];
     var payments = r.handPayments || r.payments;
+    recordSettlement(r, [0, 1, 2, 3].map(player), payments, scores);
     for (var q = 0; q < 4; q++) {
       var seat = el('div', 'settle-seat');
       seat.appendChild(el('div', null, player(q) + (q === r.dealer ? '（庄）' : '')));
       var pay = payments ? payments[q] : 0;
       seat.appendChild(el('strong', pay > 0 ? 'pos' : (pay < 0 ? 'neg' : null),
-        (pay > 0 ? '+' : '') + pay));
+        signed(pay)));
       seat.appendChild(el('div', 'settle-total', '总分 ' + scores[q]));
       grid.appendChild(seat);
     }
@@ -5514,10 +5788,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('settle-next').textContent = !r.matchOver && view ? '下局庄家：' + seatName(view.dealer) + ' · 连庄 ' + view.streak : '';
     if (r.matchOver) {
       var ranks = el('div', 'settle-ranks');
-      var order = [0, 1, 2, 3].sort(function (a, b) { return (r.matchScores[b] - r.matchScores[a]) || (a - b); });
+      var order = ranking(scores);
       for (var oi = 0; oi < 4; oi++) {
         var oq = order[oi];
-        ranks.appendChild(el('div', null, '第 ' + (oi + 1) + ' 名 ' + player(oq) + '：' + r.matchScores[oq] + ' 分'));
+        ranks.appendChild(el('div', null, '第 ' + (oi + 1) + ' 名 ' + player(oq) + '：' + scores[oq] + ' 分'));
       }
       body.appendChild(ranks);
     }
@@ -5541,11 +5815,16 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }
     if (details.children.length > 1) body.appendChild(details);
     $('btn-next-hand').textContent = r.matchOver ? '开始新大局' : '下一局';
+    $('btn-settle-history').classList.toggle('hidden', !(r.matchOver && matchRecord && matchRecord.endedAt != null));
     $('modal-settle').classList.remove('hidden');
     $('settle-scroll').scrollTop = 0;
   }
 
-  function hideSettle() { $('modal-settle').classList.add('hidden'); }
+  function hideSettle() {
+    $('modal-settle').classList.add('hidden');
+    var modal = $('modal-history');
+    if (modal.open && modal.classList.contains('from-table')) closeHistoryModal();
+  }
 
   /* ---------- 会话事件 ---------- */
 
@@ -5563,6 +5842,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (e.type === 'phrase' || e.type === 'voice') return handleVoice(e);
     if (e.type === 'welcome') {
       mySeat = e.seat;
+      if (guestRoom && guestRoom.token !== e.seatToken) matchRecord = null;
       rememberGuest(e.seatToken);
       if (e.claimSeconds >= 3 && e.claimSeconds <= 30) settings.claimSeconds = e.claimSeconds;
       addLog('已入座：座位 ' + (e.seat + 1));
@@ -5662,6 +5942,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     curClaimKey = null;
     stuckSteps = 0;
     view = null;
+    matchRecord = null;
     info = null;
     selected = null;
     logLines = [];
@@ -5885,6 +6166,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     catch (e) { toast('上次牌局无法恢复，快照无效'); return; }
     if (!snapshot) writeRecord(HOST_KEY, null);
     mode = 'host';
+    if (snapshot && validMatchRecord(snapshot.matchRecord)) matchRecord = snapshot.matchRecord;
     mySeat = host.hostSeat;
     buildManualSlots();
     $('btn-host-start').textContent = '开始游戏';
@@ -6051,6 +6333,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var code = transport.room || transport.roomCode;
     guestRoom = code ? { mode: kind, code: code } : null;
     var saved = guestRooms().find(function (r) { return r.mode === kind && r.code === code; });
+    if (saved) {
+      guestRoom.token = saved.token;
+      matchRecord = validMatchRecord(saved.matchRecord) ? saved.matchRecord : null;
+    }
     mode = 'guest';
     mySeat = 0;
     $('mode-tag').textContent = '客人';
@@ -6214,6 +6500,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('lobby-name').value = savedName();
     $('lobby-name').addEventListener('change', saveName);
     $('btn-solo').addEventListener('click', startSolo);
+    $('btn-history').addEventListener('click', openHistory);
+    $('btn-history-back').addEventListener('click', showHistoryList);
+    $('btn-history-close').addEventListener('click', closeHistoryModal);
+    $('btn-settle-history').addEventListener('click', function () { showHistoryDetail(matchRecord); });
     $('btn-host').addEventListener('click', function () {
       enterHostScreen();
       setHostMode('peerjs');
