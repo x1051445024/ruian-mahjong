@@ -544,15 +544,43 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l)); background: #001a19cf; backdrop-filter: blur(5px); }
 .modal-card { width: min(580px, 100%); max-height: 100%; overflow: auto; padding: 26px; border: 1px solid #ccb57880; border-radius: 20px; color: var(--ink); background: linear-gradient(145deg, #234e3c, #0e352c); box-shadow: 0 25px 90px #00111480, inset 0 1px 0 #eedca826; -webkit-overflow-scrolling: touch; }
 .modal-card.small { width: min(360px, 100%); }
-.settle-line { margin: 6px 0; font-size: 13px; line-height: 1.9; overflow-wrap: anywhere; }
-.settle-line b { color: var(--gold-light); }
-.settle-tiles { display: flex; flex-wrap: wrap; gap: 7px 3px; margin: 10px 0 15px; }
-.settle-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 12px; margin-top: 8px; padding: 0 12px; border: 1px solid #d7c48c30; border-radius: 11px; background: #082b2473; font-size: 13px; font-variant-numeric: tabular-nums; }
-.settle-grid > div { padding: 9px 0; border-bottom: 1px solid #afc49d20; overflow-wrap: anywhere; }
-.settle-grid > div:nth-last-child(-n + 3) { border-bottom: 0; }
-.settle-grid .pos { color: #f7d081; font-weight: 700; }
+/* 旋转后的弹窗仍以牌桌的可用高度为限。仅第一行滚动。 */
+#modal-settle .modal-card {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  height: min(342px, 100%); padding: 0; overflow: hidden;
+  font-size: 14px; font-variant-numeric: tabular-nums;
+}
+#settle-scroll {
+  overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+  padding: 12px 22px 6px; -webkit-overflow-scrolling: touch;
+}
+.settle-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+#settle-title { margin: 0 0 3px; font-size: 23px; line-height: 1.3; letter-spacing: 0; }
+.settle-match { text-align: right; color: var(--gold-light); }
+#settle-next { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.settle-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 10px 0; border: 1px solid #d7c48c30; border-radius: 8px; background: #082b2473;
+}
+.settle-seat { display: grid; grid-template-rows: 1fr auto auto; padding: 0 4px; text-align: center; }
+.settle-seat + .settle-seat { border-left: 1px solid var(--line); }
+.settle-seat strong { font-size: 26px; line-height: 1.3; }
+.settle-grid .pos { color: #f7d081; }
 .settle-grid .neg { color: #b6d4d4; }
-.settle-sub { margin: 20px 0 6px; color: #bacdb5; font-size: 11px; letter-spacing: .08em; }
+.settle-total { font-size: 13px; color: var(--muted); }
+.settle-ranks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 10px; }
+.settle-ranks > :first-child { color: var(--gold-light); }
+.settle-hand { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 15px 0 6px; }
+.settle-hand span { flex: none; color: var(--muted); font-size: 13px; }
+.settle-tiles { display: flex; flex-wrap: wrap; gap: 6px 2px; }
+.settle-details summary { padding: 10px 0; cursor: pointer; text-align: center; color: var(--gold-light); }
+.settle-line { margin: 4px 0; font-size: 13px; }
+.settle-sub { margin-top: 8px; color: var(--gold); }
+#settle-actions {
+  display: grid; grid-template-columns: 2fr 1fr; gap: 12px;
+  padding: 10px 22px 12px; border-top: 1px solid var(--line); background: #082b2459;
+}
+#settle-actions .btn { padding: 8px; border-radius: 8px; font-size: 16px; }
 #chow-options { display: flex; flex-direction: column; gap: 12px; }
 #chow-options .btn { padding: 14px; }
 .chow-opt { display: flex; justify-content: center; align-items: center; gap: 5px; padding-bottom: 4px; }
@@ -758,7 +786,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r34（2026-12-14）</p>
+        <p class="foot">版本 r35（2026-12-14）</p>
       </footer>
     </div>
   </section>
@@ -956,12 +984,23 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     <!-- 结算 -->
     <div id="modal-settle" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settle-title">
       <div class="modal-card">
-        <h2 id="settle-title">结算</h2>
-        <div id="settle-body"></div>
-        <div class="row">
-          <button id="btn-next-hand" class="btn primary">开始下一局</button>
-          <button id="btn-settle-lobby" class="btn ghost">回大厅</button>
+        <div id="settle-scroll">
+          <header class="settle-head">
+            <div>
+              <h2 id="settle-title">结算</h2>
+              <div id="settle-method"></div>
+            </div>
+            <div class="settle-match">
+              <div id="settle-progress"></div>
+              <div id="settle-next"></div>
+            </div>
+          </header>
+          <div id="settle-body"></div>
         </div>
+        <footer id="settle-actions">
+          <button id="btn-next-hand" class="btn primary">下一局</button>
+          <button id="btn-settle-lobby" class="btn ghost">退出</button>
+        </footer>
       </div>
     </div>
 
@@ -5414,7 +5453,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function tilesFromCounts(counts) {
     var box = el('div', 'settle-tiles');
     for (var t = 0; t < counts.length; t++) {
-      for (var k = 0; k < counts[t]; k++) box.appendChild(tileEl(t, 's'));
+      for (var k = 0; k < counts[t]; k++) box.appendChild(tileEl(t, 'xs'));
     }
     return box;
   }
@@ -5427,14 +5466,19 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     body.textContent = '';
     var names = evt.names || (info && info.names) || [];
     if (!r) return;
+    function player(q) { return names[q] || ('玩家' + (q + 1)); }
+    var kl = evt.kongLog || [];
+    var details = el('details', 'settle-details');
+    details.appendChild(el('summary', null, '查看明细'));
     if (r.type === 'draw') {
       $('settle-title').textContent = '流局';
-      body.appendChild(el('div', 'settle-line', '牌墙摸完无人胡牌。'));
+      $('settle-method').textContent = '牌墙摸完无人胡牌。' + (kl.length ? '杠分保留' : '');
     } else {
-      $('settle-title').textContent = '胡牌结算';
-      var from = r.selfDraw ? '自摸' : ((r.robbedKong ? '抢杠胡，补杠者：' : '点炮：') + (names[r.from] || ('玩家' + (r.from + 1))));
-      body.appendChild(el('div', 'settle-line',
-        (names[r.winner] || ('玩家' + (r.winner + 1))) + ' 胡牌（' + from + '）'));
+      $('settle-title').textContent = player(r.winner) + ' 胡牌';
+      $('settle-method').textContent = (r.selfDraw ? '自摸 · 三家各付 ' :
+        (r.robbedKong ? '抢杠胡 · 补杠者付 ' : '点炮 · 点炮者付 ')) + r.amount + ' 分';
+      if (!r.selfDraw) details.appendChild(el('div', 'settle-line',
+        (r.robbedKong ? '抢杠胡，补杠者：' : '点炮：') + player(r.from)));
       var kind = KIND_NAMES[r.kind] || r.kind;
       var tags = [kind];
       if (!(view.settings && view.settings.selfDrawOnly)) {
@@ -5445,60 +5489,60 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (r.dihu) tags.push('地胡');
       if (r.robbedKong) tags.push('抢杠胡');
       if (r.kongDraw) tags.push('杠上开花');
-      body.appendChild(el('div', 'settle-line', '牌型：' + tags.join(' · ')));
-      body.appendChild(el('div', 'settle-line',
-        (r.selfDraw ? '三家各付 ' : (r.robbedKong ? '补杠者付 ' : '点炮者付 ')) + r.amount + ' 分'));
-      if (r.winningCounts) {
-        body.appendChild(el('div', 'settle-sub', '胡牌手牌' +
-          (r.winningTileType != null ? '（胡 ' + E.typeName(r.winningTileType) + '）' : '')));
-        body.appendChild(tilesFromCounts(r.winningCounts));
-      }
+      details.appendChild(el('div', 'settle-line', '牌型：' + tags.join(' · ')));
       if (r.breakdown && r.breakdown.length) {
-        body.appendChild(el('div', 'settle-sub', '牌型分解'));
-        body.appendChild(el('div', 'settle-line', r.breakdown.join('　')));
+        details.appendChild(el('div', 'settle-sub', '牌型分解'));
+        details.appendChild(el('div', 'settle-line', r.breakdown.join('　')));
       }
     }
     var grid = el('div', 'settle-grid');
+    grid.setAttribute('aria-label', '本局收支 / 累计总分');
     var scores = evt.scores || (view && view.scores) || [0, 0, 0, 0];
+    var payments = r.handPayments || r.payments;
     for (var q = 0; q < 4; q++) {
-      grid.appendChild(el('div', null, (names[q] || ('玩家' + (q + 1))) + (q === r.dealer ? '（庄）' : '')));
-      var payments = r.handPayments || r.payments;
+      var seat = el('div', 'settle-seat');
+      seat.appendChild(el('div', null, player(q) + (q === r.dealer ? '（庄）' : '')));
       var pay = payments ? payments[q] : 0;
-      grid.appendChild(el('div', pay > 0 ? 'pos' : (pay < 0 ? 'neg' : null),
+      seat.appendChild(el('strong', pay > 0 ? 'pos' : (pay < 0 ? 'neg' : null),
         (pay > 0 ? '+' : '') + pay));
-      grid.appendChild(el('div', null, '总分 ' + scores[q]));
+      seat.appendChild(el('div', 'settle-total', '总分 ' + scores[q]));
+      grid.appendChild(seat);
     }
-    body.appendChild(el('div', 'settle-sub', '本局收支 / 累计总分'));
     body.appendChild(grid);
-    var kl = evt.kongLog || [];
+    $('settle-progress').textContent = r.matchOver ? '大局结束（共 ' + r.matchHands + ' 盘）· 最终分数' :
+      (r.matchHands > 0 ? '大局进度：第 ' + r.matchPlayed + '/' + r.matchHands + ' 盘' : '');
+    $('settle-next').textContent = !r.matchOver && view ? '下局庄家：' + seatName(view.dealer) + ' · 连庄 ' + view.streak : '';
+    if (r.matchOver) {
+      var ranks = el('div', 'settle-ranks');
+      var order = [0, 1, 2, 3].sort(function (a, b) { return (r.matchScores[b] - r.matchScores[a]) || (a - b); });
+      for (var oi = 0; oi < 4; oi++) {
+        var oq = order[oi];
+        ranks.appendChild(el('div', null, '第 ' + (oi + 1) + ' 名 ' + player(oq) + '：' + r.matchScores[oq] + ' 分'));
+      }
+      body.appendChild(ranks);
+    }
+    if (r.winningCounts) {
+      var hand = el('div', 'settle-hand');
+      hand.appendChild(el('span', null, r.winningTileType != null ? '胡 ' + E.typeName(r.winningTileType) : '胡牌手牌'));
+      hand.appendChild(tilesFromCounts(r.winningCounts));
+      body.appendChild(hand);
+    }
     if (kl.length) {
-      body.appendChild(el('div', 'settle-sub', '杠分明细'));
+      details.appendChild(el('div', 'settle-sub', '杠分明细'));
       for (var i = 0; i < kl.length; i++) {
         var k = kl[i];
         var kd = { ming: '明杠', bu: '补杠', an: '暗杠' }[k.kind] || k.kind;
         var parts = [];
         for (var p = 0; p < 4; p++) {
-          if (k.payments[p]) parts.push((names[p] || ('玩家' + (p + 1))) + ' ' + k.payments[p]);
+          if (k.payments[p]) parts.push(player(p) + ' ' + k.payments[p]);
         }
-        body.appendChild(el('div', 'settle-line',
-          (names[k.p] || ('玩家' + (k.p + 1))) + ' ' + kd + '：' + parts.join('，')));
+        details.appendChild(el('div', 'settle-line', player(k.p) + ' ' + kd + '：' + parts.join('，')));
       }
     }
-    if (r.matchOver) {
-      body.appendChild(el('div', 'settle-line', '大局结束（共 ' + r.matchHands + ' 盘）· 最终分数'));
-      var order = [0, 1, 2, 3].sort(function (a, b) { return (r.matchScores[b] - r.matchScores[a]) || (a - b); });
-      for (var oi = 0; oi < 4; oi++) {
-        var oq = order[oi];
-        body.appendChild(el('div', 'settle-line',
-          '第 ' + (oi + 1) + ' 名 ' + (names[oq] || ('玩家' + (oq + 1))) + '：' + r.matchScores[oq] + ' 分'));
-      }
-      $('btn-next-hand').textContent = '开始新大局';
-    } else {
-      if (r.matchHands > 0) body.appendChild(el('div', 'settle-sub', '大局进度：第 ' + r.matchPlayed + '/' + r.matchHands + ' 盘'));
-      if (view) body.appendChild(el('div', 'settle-sub', '下局庄家：' + seatName(view.dealer) + ' · 连庄 ' + view.streak));
-      $('btn-next-hand').textContent = '下一局';
-    }
+    if (details.children.length > 1) body.appendChild(details);
+    $('btn-next-hand').textContent = r.matchOver ? '开始新大局' : '下一局';
     $('modal-settle').classList.remove('hidden');
+    $('settle-scroll').scrollTop = 0;
   }
 
   function hideSettle() { $('modal-settle').classList.add('hidden'); }
