@@ -192,6 +192,7 @@ button, .tile { touch-action: manipulation; }
 .menu-caption { margin: 0 0 5px; color: #d8dfc9; font-size: 12px; letter-spacing: .15em; text-align: center; }
 .menu .btn { min-height: 76px; }
 .menu .btn.ghost { min-height: 43px; font-size: 14px; }
+#btn-restore, #btn-reconnect { min-height: 44px; color: var(--gold-light); border-color: #eaca7685; overflow-wrap: anywhere; }
 .foot { grid-column: 1 / -1; max-width: 540px; justify-self: center; margin: 0; color: #97b6a6; font-size: 11px; line-height: 1.8; text-align: center; }
 
 /* 按钮与表单沿用同一组材质、边线及焦点。 */
@@ -308,9 +309,28 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-score { grid-area: 2/2/3/-1; color: #ffdb77; font-weight: bold; }
 .badge { background: #ecbe53; color: #45270b; font-size: 11px; padding: 0 2px; border-radius: 3px; }
 .badge.host { color: white; background: #ae3e23; }
+.held .avatar { filter: grayscale(1); opacity: .76; }
+.held-label { grid-column: 1 / -1; text-align: center; color: #ffe0a2; background: #41392c; border-radius: 3px; margin-top: 3px; padding: 2px; }
+.held-controls { display: flex; flex-wrap: wrap; gap: 4px; pointer-events: auto; }
+.seats li:has(.held-controls) { flex-wrap: wrap; }
+.seat-head .held-controls { position: absolute; left: 0; width: 100%; top: calc(100% + 4px); }
+.seat-head .held-controls .btn { flex: 1 0 auto; padding: 4px; min-height: 30px; border-radius: 5px; background: #113a32; letter-spacing: 0; }
+.held-controls .btn:first-child { color: #ffdf87; border-color: #dbb367b0; }
+.held-controls .btn:nth-child(2) { color: #ffbeb0; }
+#btn-manual-rejoin { position: absolute; top: 2%; left: 18%; }
+#table:has(#btn-manual-rejoin:not(.hidden)) #log { display: none; }
+#table:has(#seat-right .held) .voice-tools { bottom: 25%; flex-direction: row; }
+#table:has(#seat-right .held):has(#actions:not(:empty)) .voice-tools { bottom: auto; top: 2%; left: 18%; right: auto; flex-direction: column; align-items: flex-start; }
+#table:has(#seat-right .held):has(#actions:not(:empty)) #log { display: none; }
+#table:has(#seat-right .held):has(#actions:not(:empty)) #btn-manual-rejoin { top: calc(2% + 82px); }
+#held-wait:not(:empty) { position: absolute; z-index: 7; top: 41%; left: 50%; transform: translate(-50%, -50%);
+  width: max-content; max-width: 32%; padding: 10px 14px; border-radius: 6px; border: 1px solid #d1b572;
+  color: #ffe6a3; background: #092f2d; box-shadow: 0 4px 16px #00302877; text-align: center; overflow-wrap: anywhere; }
+#table:has(#held-wait:not(:empty)) #center { visibility: hidden; }
 .voice-bubble { position: absolute; top: 100%; left: 0; z-index: 4; background: #fff7da; color: #3e2719; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
 #me-info .voice-bubble { top: auto; bottom: 100%; }
 #seat-top .seat-head { left: 68%; top: 2%; }
+#seat-top .seat-head.held { width: min(145px, 11%); left: 65%; top: 11%; }
 #seat-left .seat-head, #seat-right .seat-head { top: 36%; }
 #seat-left .seat-head { left: 1%; }
 #seat-right .seat-head { right: 1%; }
@@ -533,6 +553,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   .voice-tools { gap: 2px; }
   .avatar { width: 24px; height: 26px; font-size: 19px; }
   .seat-head, #me-info { gap: 0 2px; padding: 2px; line-height: 1.3; }
+  .seat-head .held-controls .btn { font-size: 11px; padding: 3px 2px; min-height: 25px; }
+  #held-wait:not(:empty) { padding: 7px; }
+  #seat-right .seat-head.held { top: 29%; }
+  #table:has(#seat-right .held):has(#actions:not(:empty)) #btn-manual-rejoin { top: calc(2% + 58px); }
   .badge { font-size: 10px; padding: 0 1px; }
   .wind { font-size: 15px; } #wall-count { font-size: 21px; }
   .center-stats, #hint, #turn-box { font-size: 10px; }
@@ -607,12 +631,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       </div>
       <div class="menu">
         <p class="menu-caption">选个方式，开一桌</p>
+        <button id="btn-restore" class="btn hidden">恢复上次牌局</button>
+        <button id="btn-reconnect" class="btn hidden">重连牌局</button>
         <button id="btn-solo" class="btn primary">单机练习<small>1 人 + 3 AI，离线可玩</small></button>
         <button id="btn-host" class="btn">P2P 建房<small>房主权威，空位 AI 补齐</small></button>
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">版本 r27（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r28（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -686,7 +712,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       </div>
 
       <div id="host-manual" class="mode-box">
-        <p class="note">每位客人一个连接：① 生成邀请码发给客人 → ② 客人粘贴邀请码生成应答码 → ③ 把应答码粘贴回来完成连接。无需信令服务器。</p>
+        <p class="note">每位客人一个连接。手动重连需重新交换信令码，生成新邀请码发给客人，再粘贴客人的新应答码。</p>
         <div id="host-slots"></div>
       </div>
 
@@ -700,7 +726,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       </div>
 
       <div id="host-localtab" class="mode-box hidden">
-        <p class="note">同一台设备开两个标签页即可测试房主/客人协议（BroadcastChannel），同一房间号只支持一位客人。</p>
+        <p class="note">同一设备的标签页使用相同房间号连接，共享浏览器本地记录。</p>
         <div class="row">
           <input id="host-local-room" aria-label="创建的本机房间号" type="text" value="test" maxlength="16" placeholder="房间号">
           <button id="btn-host-local-create" class="btn primary">开启房间</button>
@@ -773,6 +799,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           <button id="btn-mute" class="btn tiny ghost" aria-pressed="false">静音</button>
           <button id="btn-quit" class="btn tiny ghost">退出</button>
         </div>
+        <button id="btn-manual-rejoin" class="btn tiny hidden">重换信令码</button>
         <div class="voice-tools">
           <button id="btn-phrase" class="btn tiny" aria-controls="modal-phrase" aria-haspopup="dialog">语音</button>
           <button id="btn-record" class="btn tiny" aria-live="polite">按住说话</button>
@@ -789,6 +816,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <div class="center-stats"><span id="streak"></span><span>岭上 <b id="ling-count">0</b></span></div>
       </div>
       <div id="turn-box" aria-live="polite"><span id="turn-text">—</span></div>
+      <div id="held-wait" aria-live="polite"></div>
       <div id="log"></div>
 
       <div id="bottom">
@@ -2050,7 +2078,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   var SIGNAL_VERSION = 1;
   /* 联机协议版本：hello/welcome 携带，房主客人不一致时明确提示刷新，避免旧缓存页面静默失败。 */
-  var NET_VERSION = 2;
+  var NET_VERSION = 3;
   var ROOM_PREFIX = 'ruianmj-';
   var PEERJS_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
   /* 自有信令与 TURN 中继（房主服务器，2026-12-13 上线）：房间码先走自有信令，
@@ -2190,6 +2218,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return s;
   }
 
+  function newSeatToken() {
+    var bytes = new Uint8Array(16);
+    var crypto = root.crypto || (typeof require === 'function' && require('crypto').webcrypto);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
   /* ---------- 传输基类：onMessage / onOpen / onClose，支持先到后挂 ---------- */
 
   function Transport() {
@@ -2287,6 +2322,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     Transport.call(this);
     opts = opts || {};
     this.role = opts.role || 'host';
+    this.roomCode = opts.roomCode || makeRoomCode();
     this.iceServers = opts.iceServers || iceServers();
     this.gatherTimeout = opts.gatherTimeout || 15000;
     this.pc = null;
@@ -2384,7 +2420,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }).then(function (offer) { return pc.setLocalDescription(offer); })
       .then(function () { return self._waitIce(); })
       .then(function () {
-        return encodeSignal({ kind: 'offer', role: 'host', sdp: self._localSdp() });
+        return encodeSignal({ kind: 'offer', role: 'host', roomCode: self.roomCode, sdp: self._localSdp() });
       }).catch(function (err) { self._closed(err.message); throw err; });
   };
 
@@ -2393,6 +2429,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var self = this;
     var sig = decodeSignal(code);
     if (sig.kind !== 'offer' || typeof sig.sdp !== 'string' || !sig.sdp.trim()) throw new Error('这不是邀请码（应为房主生成的邀请码）');
+    if (text(sig.roomCode)) this.roomCode = sig.roomCode;
     var pc = this._ensurePc();
     pc.ondatachannel = function (ev) {
       self.dc = ev.channel;
@@ -2445,6 +2482,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     this.iceServers = opts.iceServers || iceServers();
     this.peer = null;
     this.conn = null;
+    this.onGuest = opts.onGuest;
+    this.channels = new Set();
   }
   PeerJsTransport.prototype = Object.create(Transport.prototype);
   PeerJsTransport.prototype.constructor = PeerJsTransport;
@@ -2585,6 +2624,16 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         if (self.role === 'host') {
           peer.on('connection', function (conn) {
             if (self.isClosed || self.peer !== peer) { try { conn.close(); } catch (e) { /* ignore */ } return; }
+            // 房间保留自己的 Peer，每个数据通道独立关闭和重新握手。
+            if (self.onGuest) {
+              var channel = new PeerJsTransport({ role: 'channel', roomCode: self.roomCode });
+              self.channels.add(channel);
+              channel.conn = conn;
+              channel.onClose(function () { self.channels.delete(channel); });
+              channel.onOpen(function () { self.onGuest(channel); });
+              channel._bindConn(conn);
+              return;
+            }
             if (self.conn && self.conn.open) { try { conn.close(); } catch (e) { /* ignore */ } return; }
             /* 旧的未打开连接是上一次失败尝试，换新连接继续迎接客人。 */
             if (self.conn) { try { self.conn.close(); } catch (e) { /* ignore */ } }
@@ -2634,6 +2683,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   };
 
   PeerJsTransport.prototype._cleanup = function () {
+    this.channels.forEach(function (channel) { channel.close(); });
     if (this._connectCancel) this._connectCancel();
     if (this._loadCancel) this._loadCancel();
     if (this._connectTimer) { clearTimeout(this._connectTimer); this._connectTimer = null; }
@@ -2896,13 +2946,59 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     this.claimSeconds = opts.claimSeconds >= 3 && opts.claimSeconds <= 30 ? opts.claimSeconds : 8;
     this.revision = 0;
     this.sequence = 0;
+    this.rooms = opts.rooms || {};
+    this.connecting = new Set();
     this.closed = false;
     this.onLocal = opts.onLocal || function () {};
     this.onEvent = opts.onEvent || function () {};
     this.voiceInbox = messageInbox(this);
   }
 
+  // 只序列化牌局数据，不复制连接、回调和语音缓存。
+  HostSession.prototype.snapshot = function () {
+    return JSON.parse(JSON.stringify({
+      version: NET_VERSION, rooms: this.rooms, state: this.state, hostSeat: this.hostSeat,
+      claimSeconds: this.claimSeconds, claimSeats: this.claimSeats, intents: this.intents,
+      revision: this.revision, sequence: this.sequence,
+      seats: this.seats.map(function (s) {
+        return { kind: s.kind, name: s.name, seatToken: s.seatToken, locked: s.locked };
+      })
+    }));
+  };
+
+  HostSession.restore = function (snapshot, opts) {
+    var d = JSON.parse(JSON.stringify(snapshot));
+    if (!record(d) || d.version !== NET_VERSION || !validSeat(d.hostSeat) || !record(d.rooms) ||
+        !four(d.seats, function (s, p) {
+          if (!record(s) || !text(s.name)) return false;
+          if (p === d.hostSeat) return s.kind === 'human';
+          return s.kind === 'ai' || ((s.kind === 'held' || s.kind === 'human') && text(s.seatToken) && !!s.seatToken);
+        }) || !Number.isSafeInteger(d.revision) || !Number.isSafeInteger(d.sequence) ||
+        !arrayOf(d.claimSeats, validSeat, 4) || !record(d.state) ||
+        (d.state.phase === 'claims' ? !four(d.intents, function (it) { return it === null || !!normalizeIntent(it); }) : d.intents !== null) ||
+        !validView(E.viewFor(d.state, d.hostSeat))) throw new Error('牌局快照无效');
+    var h = new HostSession(Object.assign({}, opts, { hostSeat: d.hostSeat, rooms: d.rooms, claimSeconds: d.claimSeconds }));
+    h.seats = d.seats.map(function (s, p) {
+      if (p !== d.hostSeat && s.kind === 'human') s.kind = 'held';
+      s.remote = false;
+      s.transport = null;
+      return s;
+    });
+    h.state = d.state;
+    h.intents = d.intents;
+    h.claimSeats = d.claimSeats;
+    h.revision = d.revision;
+    h.sequence = d.sequence;
+    return h;
+  };
+
+  HostSession.prototype.resume = function () {
+    this.broadcast();
+    if (this.state.phase === 'ended') this._sendSettled();
+  };
+
   HostSession.prototype.isAI = function (p) { return this.seats[p].kind === 'ai'; };
+  HostSession.prototype.isHeld = function (p) { return validSeat(p) && this.seats[p].kind === 'held'; };
 
   HostSession.prototype.names = function () {
     return this.seats.map(function (s) { return s.name; });
@@ -2912,30 +3008,48 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   HostSession.prototype._freeSeat = function () {
     for (var p = 0; p < 4; p++) {
-      if (p !== this.hostSeat && this.seats[p].kind === 'ai') return p;
+      if (p !== this.hostSeat && this.isAI(p) && !this.seats[p].locked) return p;
     }
     return -1;
   };
 
-  HostSession.prototype.addGuest = function (transport, name) {
+  HostSession.prototype.addGuest = function (transport) {
     if (this.closed || transport.isClosed) { transport.close(); return -1; }
-    var seat = this._freeSeat();
-    if (seat < 0) {
-      try { transport.send({ type: 'error', message: '房间已满' }); } catch (e) { /* ignore */ }
-      transport.close();
-      return -1;
+    var self = this, seat = null;
+    this.connecting.add(transport);
+    function reject(reason) {
+      self.connecting.delete(transport);
+      sendMedia(transport, { type: 'bye', reason: reason });
+      setTimeout(function () { transport.close(); }, 800);
     }
-    var self = this;
-    this.seats[seat] = {
-      kind: 'human', name: name || ('玩家' + (seat + 1)), transport: transport, remote: true, actionId: 0
-    };
-    transport.onMessage(function (msg) {
-      if (self.seats[seat].transport === transport) self._onMessage(seat, msg);
-    });
     transport.onClose(function (reason) {
-      if (self.seats[seat].transport === transport) self._onGuestClose(seat, reason);
+      self.connecting.delete(transport);
+      if (seat != null && self.seats[seat].transport === transport) self._onGuestClose(seat, reason);
     });
-    if (name) this._sendWelcome(seat);
+    transport.onMessage(function (msg) {
+      if (self.closed || transport.isClosed || !record(msg)) return;
+      if (seat != null) {
+        if (self.seats[seat].transport === transport) self._onMessage(seat, msg);
+        return;
+      }
+      // 只有通过 hello 后才能分配座位、接收手牌或提交动作。
+      if (!self.connecting.has(transport) || msg.type !== 'hello' || typeof msg.name !== 'string') return;
+      if (msg.v !== NET_VERSION) return reject('版本不一致：请刷新页面到最新版后重新连接');
+      var held = self.seats.findIndex(function (s) {
+        return s.kind === 'held' && !!s.seatToken && s.seatToken === msg.seatToken;
+      });
+      var p = held >= 0 ? held : self._freeSeat();
+      if (p < 0) return reject('房间已满，留桌座位需原令牌重连');
+      var old = self.seats[p];
+      self.connecting.delete(transport);
+      seat = p;
+      self.seats[p] = {
+        kind: 'human', name: held >= 0 ? old.name : msg.name.slice(0, 12) || ('玩家' + (p + 1)),
+        seatToken: held >= 0 ? old.seatToken : newSeatToken(), transport: transport, remote: true, actionId: 0
+      };
+      self._onMessage(p, msg);
+    });
+    // 同步内存传输可立即返回座号，异步传输以 welcome 为准。
     return seat;
   };
 
@@ -2946,6 +3060,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       type: 'welcome',
       v: NET_VERSION,
       seat: seat,
+      seatToken: st.seatToken,
       name: st.name,
       hostName: this.seats[this.hostSeat].name,
       settings: this.state.settings,
@@ -2959,7 +3074,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (!st || !st.remote || !st.transport) return false;
     try {
       if (st.transport.send(msg)) return true;
-    } catch (e) { /* 接管断线座位，继续其他玩家的广播 */ }
+    } catch (e) { /* 留桌并继续其他玩家的广播 */ }
     this._onGuestClose(seat, '数据发送失败');
     try { st.transport.close(); } catch (e2) { /* ignore */ }
     return false;
@@ -2978,27 +3093,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }
     switch (msg.type) {
       case 'hello':
-        if (typeof msg.name !== 'string') return;
-        if (msg.v !== NET_VERSION) {
-          /* 旧版客人（多半是浏览器缓存了旧页面）：明确告知刷新，并释放座位。 */
-          var stOld = this.seats[seat];
-          var tOld = stOld && stOld.transport;
-          this._sendTo(seat, { type: 'bye', reason: '版本不一致：你的页面是旧版，请刷新页面到最新版后重新连接' });
-          if (tOld) {
-            setTimeout(function () {
-              if (stOld.transport === tOld) { try { tOld.close(); } catch (e) { /* ignore */ } }
-            }, 800);
-          }
-          return;
-        }
-        if (msg.name) this.seats[seat].name = msg.name.slice(0, 12);
+        if (typeof msg.name !== 'string' || msg.v !== NET_VERSION) return;
         this._sendWelcome(seat);
-        this.broadcast();
-        if (this.state.phase === 'ended') this._sendSettled(seat);
+        if (!this.seats[seat].remote) return;
         if (!this.seats[seat].helloSeen) {
           this.seats[seat].helloSeen = true;
           this._emit({ type: 'join', seat: seat, name: this.seats[seat].name });
         }
+        this.broadcast();
+        if (this.state.phase === 'ended') this._sendSettled(seat);
         break;
       case 'action':
         this.applyAction(seat, msg);
@@ -3079,7 +3182,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var s = this.state;
     a = a || {};
     try {
-      if (this.closed || !validSeat(seat)) throw new Error('无效座位或会话已关闭');
+      if (this.closed || !validSeat(seat) || this.isHeld(seat)) throw new Error('无效座位或会话已关闭');
       switch (a.kind) {
         case 'discard':
           E.discard(s, seat, a.tileType);
@@ -3108,6 +3211,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   HostSession.prototype.startHand = function () {
     var s = this.state;
     if (this.closed || s.phase === 'playing' || s.phase === 'claims') return false;
+    if (s.result && s.result.matchOver) this.seats.forEach(function (st) { delete st.locked; });
     E.nextHand(s, this.rng);
     this.intents = null;
     this.claimSeats = [];
@@ -3182,7 +3286,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   HostSession.prototype.submitClaim = function (seat, raw) {
     var s = this.state;
-    if (s.phase !== 'claims' || !this.intents) return false;
+    if (this.closed || this.isHeld(seat) || s.phase !== 'claims' || !this.intents) return false;
     if (this.claimSeats.indexOf(seat) < 0) return false;
     if (this.intents[seat]) return false;
     var it = normalizeIntent(raw);
@@ -3231,7 +3335,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   /* app.js 按节奏调用：无须玩家决定时推进一步（摸牌 / AI 出牌），返回做了什么 */
   HostSession.prototype.step = function () {
     var s = this.state;
-    if (this.closed || s.phase !== 'playing') return null;
+    if (this.closed || s.phase !== 'playing' || this.isHeld(s.turn)) return null;
     var p = s.turn;
     if (s.mustDraw) {
       E.drawTile(s, p);
@@ -3263,11 +3367,22 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   /* 供 app.js 决定是否继续推进：'draw' | 'ai' | 'claim' | null */
   HostSession.prototype.pending = function () {
     var s = this.state;
+    if (this.closed || this.waitingFor().length) return null;
     if (s.phase === 'claims') return this.pendingClaims().length ? 'claim' : null;
     if (s.phase !== 'playing') return null;
     if (s.mustDraw) return 'draw';
     if (this.isAI(s.turn)) return 'ai';
     return null;
+  };
+
+  HostSession.prototype.waitingFor = function () {
+    var s = this.state;
+    if (s.phase === 'playing' && this.isHeld(s.turn)) return [s.turn];
+    return this.pendingClaims().filter(this.isHeld, this);
+  };
+
+  HostSession.prototype.seatStatus = function () {
+    return this.seats.map(function (s) { return s.kind === 'human' ? 'online' : s.kind; });
   };
 
   HostSession.prototype._infoFor = function (p) {
@@ -3277,6 +3392,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return {
       rob: (s.phase === 'claims' && s.claimMode === 'rob' && !(this.intents && this.intents[p])) ? E.robKongOptions(s, p) : false,
       claimSeats: this.claimSeats.slice(),
+      seatStatus: this.seatStatus(),
+      waitingFor: this.waitingFor(),
       names: this.names(),
       ai: ai,
       hostSeat: this.hostSeat
@@ -3287,6 +3404,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (this.closed) return;
     var s = this.state;
     var sequence = ++this.sequence;
+    var status = this.seatStatus();
+    if (this.lastStatus !== status.join()) {
+      this.lastStatus = status.join();
+      for (var q = 0; q < 4; q++) {
+        this._sendTo(q, { type: 'seatStatus', seats: status, sequence: sequence });
+        if (sequence !== this.sequence) return;
+      }
+    }
     for (var p = 0; p < 4; p++) {
       var st = this.seats[p];
       if (st.kind !== 'human') continue;
@@ -3295,6 +3420,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var info = this._infoFor(p);
       if (st.remote && st.transport) this._sendTo(p, { type: 'state', view: view, info: info, sequence: sequence, revision: this.revision });
       else this.onLocal(view, info);
+      if (sequence !== this.sequence) return;
     }
   };
 
@@ -3316,30 +3442,35 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var st = this.seats[seat];
     if (this.closed || !st || !st.remote) return;
     this.voiceInbox.clear(seat);
-    this.seats[seat] = { kind: 'ai', name: 'AI(接管)', transport: null, remote: false };
-    if (this.intents && this.claimSeats.indexOf(seat) >= 0 && this.intents[seat] == null) {
-      this.intents[seat] = passIntent();
-    }
-    this.systemChat(st.name + ' 已断线（' + (reason || '连接关闭') + '），座位 ' + (seat + 1) + ' 由 AI 接管');
+    this.seats[seat] = { kind: 'held', name: st.name, seatToken: st.seatToken, transport: null, remote: false };
     this._emit({ type: 'leave', seat: seat, name: st.name });
-    if (this.state.phase === 'claims' && this.intents) {
-      this.broadcast();
-      this._tryResolve();
-    } else {
-      this.broadcast();
+    this.systemChat(st.name + ' 已离线，留桌等待重连');
+    this.broadcast();
+  };
+
+  // 仅本地房主可调用。接管锁至本大局结束，踢出立即允许新玩家入座。
+  HostSession.prototype.releaseHeld = function (seat, lockAI) {
+    if (this.closed || !this.isHeld(seat)) return false;
+    this.seats[seat] = { kind: 'ai', name: 'AI' + (seat + 1), locked: !!lockAI, transport: null, remote: false };
+    if (this.intents && this.claimSeats.indexOf(seat) >= 0 && !this.intents[seat]) {
+      this.intents[seat] = this._aiIntent(seat);
+      if (this._tryResolve()) return true;
     }
+    this.broadcast();
+    return true;
   };
 
   HostSession.prototype.close = function () {
     if (this.closed) return;
     this.closed = true;
+    this.connecting.forEach(function (t) { t.close(); });
     this.voiceInbox.clear();
     this.intents = null;
     this.claimSeats = [];
     for (var p = 0; p < 4; p++) {
       var st = this.seats[p];
       if (st && st.remote && st.transport) {
-        try { st.transport.send({ type: 'bye', reason: '房主已关闭房间' }); } catch (e) { /* ignore */ }
+        try { st.transport.send({ type: 'bye', ended: true, reason: '房主已关闭房间' }); } catch (e) { /* ignore */ }
         st.transport.close();
       }
     }
@@ -3365,7 +3496,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }
     return r.type === 'win' && validSeat(r.winner) && (r.from === null || validSeat(r.from)) &&
       typeof r.selfDraw === 'boolean' && text(r.kind) && finite(r.base) && finite(r.amount) &&
-      [1, 2, 4].indexOf(r.multiplier) >= 0 && four(r.payments, finite) &&
+      [1, 2, 4, 6].indexOf(r.multiplier) >= 0 && four(r.payments, finite) &&
       arrayOf(r.winningCounts, count, 34) && r.winningCounts.length === 34 &&
       arrayOf(r.breakdown, text, 32) && (r.winningTileType == null || validType(r.winningTileType));
   }
@@ -3401,7 +3532,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
   function validInfo(i) {
     return record(i) && four(i.names, text) && four(i.ai, function (b) { return typeof b === 'boolean'; }) &&
+      validStatus(i.seatStatus) && arrayOf(i.waitingFor, validSeat, 3) &&
       validSeat(i.hostSeat) && arrayOf(i.claimSeats, validSeat, 4) && typeof i.rob === 'boolean';
+  }
+  function validStatus(seats) {
+    return four(seats, function (s) { return s === 'online' || s === 'held' || s === 'ai'; });
   }
 
   /* ---------- 客人会话：只发动作、只渲染视图 ---------- */
@@ -3411,6 +3546,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var self = this;
     this.transport = opts.transport;
     this.name = opts.name || '客人';
+    this.seatToken = opts.seatToken || '';
     this.seat = null;
     this.hostName = '房主';
     this.settings = null;
@@ -3428,6 +3564,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     this.transport.onClose(function (reason) {
       if (self.closed) return;
       self.closed = true;
+      if (self._helloTimer) clearTimeout(self._helloTimer);
       self.voiceInbox.clear();
       self.onEvent({ type: 'close', reason: reason || '连接已关闭' });
     });
@@ -3436,9 +3573,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var tries = 0;
       function sayHello() {
         if (self.closed || self.seat != null) return;
-        self.transport.send({ type: 'hello', v: NET_VERSION, name: self.name });
+        self.transport.send({ type: 'hello', v: NET_VERSION, name: self.name, seatToken: self.seatToken });
         tries++;
+        if (self.closed || self.seat != null) return;
         if (tries < 6) self._helloTimer = setTimeout(sayHello, 2500);
+        else self._helloTimer = setTimeout(function () {
+          if (self.closed || self.seat != null) return;
+          self.close();
+          self.onEvent({ type: 'close', reason: '房主未确认入座，请检查房间码和页面版本后重试' });
+        }, 3500);
       }
       sayHello();
     });
@@ -3459,10 +3602,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           this.onEvent({ type: 'close', reason: '版本不一致：房主页面是旧版，请让房主刷新页面到最新版后重新建房' });
           return;
         }
+        if (!text(msg.seatToken) || !msg.seatToken) return;
+        if (this._helloTimer) clearTimeout(this._helloTimer);
+        this.seatToken = msg.seatToken;
         this.seat = msg.seat;
         this.hostName = msg.hostName || '房主';
         this.settings = msg.settings || null;
-        this.onEvent({ type: 'welcome', seat: msg.seat, name: msg.name, names: msg.names, claimSeconds: msg.claimSeconds });
+        this.onEvent({ type: 'welcome', seat: msg.seat, seatToken: msg.seatToken, name: msg.name, names: msg.names, claimSeconds: msg.claimSeconds });
+        break;
+      case 'seatStatus':
+        if (this.seat != null && validStatus(msg.seats) && Number.isSafeInteger(msg.sequence) && msg.sequence > this.sequence) {
+          this.onEvent({ type: 'seatStatus', seats: msg.seats });
+        }
         break;
       case 'state':
         if (!validView(msg.view) || !validInfo(msg.info) || msg.view.p !== this.seat ||
@@ -3511,7 +3662,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         this.closed = true;
         this.voiceInbox.clear();
         this.transport.close();
-        this.onEvent({ type: 'close', reason: typeof msg.reason === 'string' ? msg.reason : '房主已关闭房间' });
+        this.onEvent({ type: 'close', ended: msg.ended === true, reason: typeof msg.reason === 'string' ? msg.reason : '房主已关闭房间' });
         break;
       default:
         break;
@@ -4200,6 +4351,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var DRAW_DELAY = 260;
   var SETTINGS_KEY = 'ruianmj.settings.v1';
   var NAME_KEY = 'ruianmj.name.v1';
+  var HOST_KEY = 'ruianmj.host.v3';
+  var GUEST_KEY = 'ruianmj.guests.v3';
   var KIND_NAMES = { standard: '五搭一对', eightPairs: '八对', threeJokers: '三财神' };
 
   function $(id) { return document.getElementById(id); }
@@ -4294,8 +4447,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var claimTimer = null;
   var claimDeadline = 0;
   var curClaimKey = null;
-  var hostClaimKey = null;
-  var hostClaimTimer = null;
   var slots = [];
   var hostTransports = [];
   var guestTransport = null;
@@ -4307,10 +4458,65 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var flashTimer = null;
   var handStreak = 0;
   var recording = null;
+  var guestRoom = null;
+  var storageWarning = false;
+
+  function readRecord(key) {
+    try { return JSON.parse(window.localStorage.getItem(key)); } catch (e) { return null; }
+  }
+
+  function writeRecord(key, value) {
+    try {
+      if (value == null) window.localStorage.removeItem(key);
+      else window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      if (!storageWarning) toast('本机存储不可用，刷新后可能无法恢复牌局');
+      storageWarning = true;
+    }
+  }
+
+  function saveHost() {
+    if (mode !== 'host' || !host || host.closed) return;
+    var data = host.snapshot();
+    data.savedAt = Date.now();
+    writeRecord(HOST_KEY, data);
+  }
+
+  function savedHost() {
+    var data = readRecord(HOST_KEY);
+    if (!data || data.version !== N.NET_VERSION || !Number.isFinite(data.savedAt)) return null;
+    var age = Date.now() - data.savedAt;
+    return age >= 0 && age < 86400000 ? data : null;
+  }
+
+  function guestRooms() {
+    var rooms = readRecord(GUEST_KEY);
+    return Array.isArray(rooms) ? rooms.filter(function (r) {
+      return r && typeof r.code === 'string' && typeof r.token === 'string' &&
+        ['manual', 'localtab', 'peerjs'].indexOf(r.mode) >= 0;
+    }) : [];
+  }
+
+  function rememberGuest(token) {
+    if (!guestRoom) return;
+    var rooms = guestRooms().filter(function (r) {
+      return r.mode !== guestRoom.mode || r.code !== guestRoom.code;
+    });
+    if (token) rooms.unshift({ mode: guestRoom.mode, code: guestRoom.code, token: token });
+    writeRecord(GUEST_KEY, rooms.length ? rooms : null);
+  }
+
+  function refreshLobby() {
+    $('btn-restore').classList.toggle('hidden', !savedHost());
+    var last = guestRooms()[0];
+    $('btn-reconnect').classList.toggle('hidden', !last);
+    if (last) $('btn-reconnect').textContent = '重连牌局（房间码 ' + last.code + '）';
+  }
 
   /* ---------- 通用 UI ---------- */
 
   function showScreen(name) {
+    if (name === 'lobby') refreshLobby();
     var list = ['lobby', 'settings', 'host', 'join', 'table'];
     for (var i = 0; i < list.length; i++) {
       var s = $('screen-' + list[i]);
@@ -4586,7 +4792,25 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       head.appendChild(el('span', 'badge', '出'));
     }
     head.appendChild(el('span', 'seat-score', (q === mySeat ? '总分 ' : '') + view.scores[q]));
+    if (info.seatStatus && info.seatStatus[q] === 'held') {
+      head.classList.add('held');
+      head.appendChild(el('span', 'held-label', '离线留桌'));
+      heldControls(head, q);
+    }
     renderBubble(head, q);
+  }
+
+  function heldControls(parent, q) {
+    if (mode !== 'host' || !host || !host.isHeld(q)) return;
+    var controls = el('div', 'held-controls');
+    function button(label, fn) {
+      var b = el('button', 'btn tiny', label);
+      b.addEventListener('click', fn);
+      controls.appendChild(b);
+    }
+    button('让 AI 接管', function () { host.releaseHeld(q, true); });
+    button('踢出座位', function () { host.releaseHeld(q, false); });
+    parent.appendChild(controls);
   }
 
   function renderMelds(container, q, side) {
@@ -4649,8 +4873,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var meta = $('table-meta');
     meta.textContent = '';
     var mhTotal = view.settings ? view.settings.matchHands : 0;
-    var transport = mode === 'guest' ? guestTransport : hostTransports[hostTransports.length - 1];
-    var code = transport && (transport.roomCode || transport.room);
+    var code = mode === 'guest' ? guestRoom && guestRoom.code : host && (host.rooms.peerjs || host.rooms.localtab || host.rooms.manual);
     $('mode-tag').textContent = mode === 'solo' ? '单机' : code ? '房号 ' + code : '手动联机';
     $('mode-tag').title = $('mode-tag').textContent;
     var round = (view.matchPlayed || 0) + (view.phase === 'ended' ? 0 : 1);
@@ -4687,6 +4910,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       txt = '本局结束';
     }
     $('turn-text').textContent = txt;
+    var waiting = info.waitingFor || [];
+    $('btn-manual-rejoin').classList.toggle('hidden', !(mode === 'host' && host && host.rooms.manual &&
+      info.seatStatus && info.seatStatus.indexOf('held') >= 0));
+    $('held-wait').textContent = waiting.length ? waiting.map(seatName).join('、') + ' 已离线，留桌等待重连' : '';
   }
 
   function isMyDiscardTurn() {
@@ -4965,7 +5192,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function startClaimCountdown() {
     stopClaimCountdown();
-    claimDeadline = Date.now() + settings.claimSeconds * 1000;
+    claimDeadline = Date.now() + (mode === 'host' ? host.claimSeconds : settings.claimSeconds) * 1000;
     var tick = function () {
       var left = Math.max(0, Math.ceil((claimDeadline - Date.now()) / 1000));
       var node = $('claim-timer');
@@ -4979,27 +5206,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     claimTimer = setInterval(tick, 250);
   }
 
-  function stopHostClaimWatch() {
-    if (hostClaimTimer) { clearTimeout(hostClaimTimer); hostClaimTimer = null; }
-  }
-
-  function startHostClaimWatch() {
-    stopHostClaimWatch();
-    var wait = (settings.claimSeconds + 4) * 1000;
-    hostClaimTimer = setTimeout(function () {
-      hostClaimTimer = null;
-      if (!host) return;
-      var pending = host.pendingClaims();
-      for (var i = 0; i < pending.length; i++) {
-        if (pending[i] !== mySeat) host.submitClaim(pending[i], N.passIntent());
-      }
-    }, wait);
-  }
-
   function schedule() {
     if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
     var key = claimKey();
-    if (key && myClaimOptions()) {
+    // 超时仅由本人客户端提交，避免在传输层尚未报告掉线时替客人过牌。
+    if (key && myClaimOptions() && !(info.waitingFor && info.waitingFor.length)) {
       if (key !== curClaimKey) { curClaimKey = key; startClaimCountdown(); }
     } else {
       curClaimKey = null;
@@ -5010,17 +5221,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (pend === 'draw') {
       var t = host.state.turn;
       stepTimer = setTimeout(stepOnce, host.isAI(t) ? AI_DELAY : DRAW_DELAY);
-      stopHostClaimWatch();
-      hostClaimKey = null;
     } else if (pend === 'ai') {
       stepTimer = setTimeout(stepOnce, AI_DELAY);
-      stopHostClaimWatch();
-      hostClaimKey = null;
-    } else if (pend === 'claim') {
-      if (key !== hostClaimKey) { hostClaimKey = key; startHostClaimWatch(); }
-    } else {
-      hostClaimKey = null;
-      stopHostClaimWatch();
     }
   }
 
@@ -5045,6 +5247,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function setView(v, i) {
+    if (mode === 'host' && host) {
+      saveHost();
+      renderHostSeats();
+    }
     if (!view || view.handNo !== v.handNo) $('claim-flash').textContent = '';
     if (v.phase !== 'ended' || !view || view.handNo !== v.handNo) handStreak = v.streak;
     playChanges(view, v);
@@ -5162,7 +5368,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     else if (e.type === 'settled') showSettle(e);
     else if (e.type === 'error') toast(e.message);
     else if (e.type === 'join') addLog(e.name + ' 入座（座位 ' + (e.seat + 1) + '）');
-    else if (e.type === 'leave') addLog(e.name + ' 离座');
+    else if (e.type === 'leave') addLog(e.name + ' 离线留桌');
     else if (e.type === 'handStart') addLog('第 ' + e.handNo + ' 局开始');
   }
 
@@ -5170,6 +5376,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (e.type === 'phrase' || e.type === 'voice') return handleVoice(e);
     if (e.type === 'welcome') {
       mySeat = e.seat;
+      rememberGuest(e.seatToken);
       if (e.claimSeconds >= 3 && e.claimSeconds <= 30) settings.claimSeconds = e.claimSeconds;
       addLog('已入座：座位 ' + (e.seat + 1));
       render();
@@ -5180,6 +5387,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     } else if (e.type === 'error') {
       toast(e.message);
     } else if (e.type === 'close') {
+      if (e.ended) rememberGuest(null);
       toast(e.reason || '连接已关闭');
       leaveTable();
     }
@@ -5238,10 +5446,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function clearTable() {
+    $('btn-manual-rejoin').classList.add('hidden');
     clearTenpai();
     var melds = $('me-melds');
     melds.textContent = '';
-    var ids = ['seat-top', 'seat-left', 'seat-right', 'my-hand', 'winds', 'streak', 'claim-flash', 'actions', 'indicator', 'wilds', 'me-info', 'my-discards'];
+    var ids = ['seat-top', 'seat-left', 'seat-right', 'held-wait', 'my-hand', 'winds', 'streak', 'claim-flash', 'actions', 'indicator', 'wilds', 'me-info', 'my-discards'];
     for (var i = 0; i < ids.length; i++) {
       var n = $(ids[i]);
       if (n) { n.textContent = ''; n.className = n.className.replace(/\s*turn/g, ''); }
@@ -5263,9 +5472,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (audio) audio.stopVoices();
     if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
     stopClaimCountdown();
-    stopHostClaimWatch();
     curClaimKey = null;
-    hostClaimKey = null;
     stuckSteps = 0;
     view = null;
     info = null;
@@ -5279,17 +5486,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function closeSessions() {
+    hostLocalSeq += 1;
     if (host) { try { host.close(); } catch (e) { /* ignore */ } }
     if (guest) { try { guest.close(); } catch (e) { /* ignore */ } }
-    for (var i = 0; i < hostTransports.length; i++) {
-      try { hostTransports[i].close(); } catch (e2) { /* ignore */ }
-    }
+    hostTransports.slice().forEach(function (t) {
+      try { t.close(); } catch (e2) { /* ignore */ }
+    });
     hostTransports = [];
     if (guestTransport) { try { guestTransport.close(); } catch (e3) { /* ignore */ } }
     guestTransport = null;
+    guestRoom = null;
     joinSeq += 1;
     joinPending = false;
-    hostLocalSeq += 1;
     host = null;
     guest = null;
     mode = null;
@@ -5297,6 +5505,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function leaveTable() {
+    if (mode === 'host') writeRecord(HOST_KEY, null);
     releaseLandscape();
     closeSessions();
     resetRuntime();
@@ -5329,24 +5538,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     for (var p = 0; p < 4; p++) {
       var li = el('li');
       var st = host.seats[p];
-      var label = st.kind === 'ai' ? 'AI 补位' : (st.remote ? '已连接' : '房主');
+      var label = st.kind === 'ai' ? (st.locked ? 'AI 接管' : 'AI 补位') : host.isHeld(p) ? '离线留桌' : (st.remote ? '已连接' : '房主');
       if (st.remote) li.className = 'on';
       li.appendChild(el('span', null, '座位 ' + (p + 1) + '：' + st.name));
       li.appendChild(el('span', null, label));
+      heldControls(li, p);
       ul.appendChild(li);
     }
   }
 
   function hostAddGuest(transport) {
-    if (!host) return;
-    var seat = host.addGuest(transport);
-    if (seat < 0) {
-      toast('房间已满');
-      try { transport.close(); } catch (e) { /* ignore */ }
-      return;
-    }
-    renderHostSeats();
-    addLog('客人入座：座位 ' + (seat + 1));
+    if (host) host.addGuest(transport);
+    else transport.close();
   }
 
   function buildManualSlots() {
@@ -5395,12 +5598,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         bOffer.addEventListener('click', function () {
           if (s.transport) { toast('该座位已生成过邀请码'); return; }
           var t;
-          try { t = new N.ManualTransport({ role: 'host' }); } catch (err) {
+          try { t = new N.ManualTransport({ role: 'host', roomCode: host.rooms.manual }); } catch (err) {
             st.textContent = err.message;
             st.className = 'status err';
             return;
           }
           s.transport = t;
+          host.rooms.manual = t.roomCode;
+          saveHost();
           hostTransports.push(t);
           st.className = 'status';
           st.textContent = '正在收集 ICE 候选并生成邀请码…';
@@ -5422,7 +5627,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           });
           t.onClose(function (reason) {
             if (s.transport !== t) return;
-            if (!s.connected) {
+            if (s.connected) {
+              resetSlot(t);
+              st.textContent = '连接已关闭，重连需重新交换信令码';
+            } else {
               resetSlot(t);
               st.className = 'status err';
               st.textContent = '连接失败：' + (reason || '已关闭') + '（可重新生成邀请码）';
@@ -5476,24 +5684,41 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('host-localtab').classList.toggle('hidden', m !== 'localtab');
   }
 
-  function enterHostScreen() {
+  function enterHostScreen(snapshot, event) {
     closeSessions();
     resetRuntime();
-    mode = 'host';
-    host = new N.HostSession({
+    var opts = {
       settings: engineSettings(),
       claimSeconds: settings.claimSeconds,
       hostName: myName(),
       onLocal: setView,
       onEvent: onHostEvent
-    });
+    };
+    try { host = snapshot ? N.HostSession.restore(snapshot, opts) : new N.HostSession(opts); }
+    catch (e) { toast('上次牌局无法恢复，快照无效'); return; }
+    if (!snapshot) writeRecord(HOST_KEY, null);
+    mode = 'host';
+    mySeat = host.hostSeat;
     buildManualSlots();
+    $('btn-host-start').textContent = '开始游戏';
     $('host-peer-code').textContent = '——';
     $('host-peer-status').textContent = '';
     $('host-local-status').textContent = '';
     renderHostSeats();
     setHostMode('manual');
     showScreen('host');
+    if (!snapshot) return;
+    if (host.rooms.localtab) {
+      setHostMode('localtab');
+      $('host-local-room').value = host.rooms.localtab;
+      hostCreateLocalRoom();
+    }
+    if (host.rooms.peerjs) {
+      setHostMode('peerjs');
+      hostCreatePeerRoom();
+    }
+    if (host.state.phase !== 'idle') enterTable(event);
+    host.resume();
   }
 
   function hostStartGame(event) {
@@ -5501,11 +5726,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('mode-tag').textContent = '房主';
     enterTable(event);
     if (host.state.phase === 'idle') host.startHand();
+    else render();
   }
 
   function hostCreatePeerRoom() {
+    if (hostTransports.some(function (t) { return t instanceof N.PeerJsTransport && !t.isClosed; })) return;
+    var owner = host;
     var t;
-    try { t = new N.PeerJsTransport({ role: 'host', roomCode: N.makeRoomCode() }); } catch (err) {
+    try { t = new N.PeerJsTransport({ role: 'host', roomCode: host.rooms.peerjs || N.makeRoomCode(), onGuest: hostAddGuest }); } catch (err) {
       $('host-peer-status').className = 'status err';
       $('host-peer-status').textContent = err.message;
       return;
@@ -5514,18 +5742,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('host-peer-status').className = 'status';
     $('host-peer-status').textContent = '正在加载 PeerJS 并创建房间…';
     t.connect().then(function () {
+      if (host !== owner || t.isClosed) return;
+      host.rooms.peerjs = t.roomCode;
+      saveHost();
       $('host-peer-code').textContent = t.roomCode;
-      $('host-peer-status').textContent = '房间已创建，把房间码发给客人；可再点一次为下一位客人开房间码';
+      $('host-peer-status').textContent = '房间已创建，所有客人使用同一房间码加入或重连';
     }, function (err) {
+      if (host !== owner) return;
       $('host-peer-status').className = 'status err';
       $('host-peer-status').textContent = err.message + '（可改用手动信令码）';
     });
-    t.onOpen(function () {
-      hostAddGuest(t);
-      $('host-peer-status').className = 'status';
-      $('host-peer-status').textContent = '客人已加入；可再点「创建房间」为下一位客人开新房间码';
-    });
     t.onClose(function (reason) {
+      if (host !== owner || owner.closed) return;
       var idx = hostTransports.indexOf(t);
       if (idx >= 0) hostTransports.splice(idx, 1);
       toast('PeerJS 连接关闭：' + (reason || ''));
@@ -5541,8 +5769,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
    * 监听在入座前关闭（如客人重复点击加入作废了旧连接）则重新监听。 */
   function armLocalHost(room, seq) {
     if (seq !== hostLocalSeq || mode !== 'host' || !host) return;
-    var hasFreeSeat = host.seats.some(function (s) { return s.kind === 'ai'; });
-    if (!hasFreeSeat) return;
     var t;
     try { t = new N.LocalTabTransport({ role: 'host', room: room }); } catch (err) {
       $('host-local-status').className = 'status err';
@@ -5571,7 +5797,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function hostCreateLocalRoom() {
+    if (hostTransports.some(function (t) { return t instanceof N.LocalTabTransport && !t.isClosed; })) return;
     var room = ($('host-local-room').value || '').trim() || 'test';
+    host.rooms.localtab = room;
+    saveHost();
     hostLocalSeq += 1;
     $('host-local-status').className = 'status';
     $('host-local-status').textContent = '房间 ' + room + ' 已开启，等待另一个标签页加入…';
@@ -5621,15 +5850,22 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function startGuestSession(transport) {
     if (guestTransport && guestTransport !== transport) return;
     guestTransport = transport;
+    var kind = transport instanceof N.ManualTransport ? 'manual' : transport.room ? 'localtab' : 'peerjs';
+    var code = transport.room || transport.roomCode;
+    guestRoom = code ? { mode: kind, code: code } : null;
+    var saved = guestRooms().find(function (r) { return r.mode === kind && r.code === code; });
     mode = 'guest';
     mySeat = 0;
     $('mode-tag').textContent = '客人';
-    guest = new N.GuestSession({
+    var connected = new N.GuestSession({
       transport: transport,
+      seatToken: saved && saved.token,
       name: myName(),
       onView: setView,
       onEvent: onGuestEvent
     });
+    if (connected.closed) return;
+    guest = connected;
     enterTable();
     render();
   }
@@ -5647,7 +5883,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     joinStatus('正在生成应答码…');
     var p;
     try { p = t.acceptOffer(code); } catch (err2) {
-      if (joinCurrent(seq, t)) joinStatus(err2.message, true);
+      if (joinCurrent(seq, t)) { joinPending = false; joinStatus(err2.message, true); }
       return;
     }
     p.then(function (answer) {
@@ -5688,11 +5924,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (!joinCurrent(seq, t)) return;
       joinPending = false;
       startGuestSession(t);
-      setTimeout(function () {
-        if (joinCurrent(seq, t) && mode !== 'guest' && !t.isClosed) {
-          joinStatus('已连通但房主未确认入座：请确认房主房间仍开启、双方版本一致，然后重试', true);
-        }
-      }, 16000);
     });
     t.onClose(function (reason) {
       if (joinCurrent(seq, t)) { joinPending = false; if (mode !== 'guest') joinStatus('连接关闭：' + (reason || ''), true); }
@@ -5781,7 +6012,24 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       syncAudio();
     });
     $('btn-solo').addEventListener('click', startSolo);
-    $('btn-host').addEventListener('click', enterHostScreen);
+    $('btn-host').addEventListener('click', function () { enterHostScreen(); });
+    $('btn-restore').addEventListener('click', function (event) {
+      var saved = savedHost();
+      if (saved) enterHostScreen(saved, event);
+      else { refreshLobby(); toast('快照已过期'); }
+    });
+    $('btn-reconnect').addEventListener('click', function () {
+      var last = guestRooms()[0];
+      if (!last) { refreshLobby(); return; }
+      $('btn-join').click();
+      setJoinMode(last.mode);
+      if (last.mode === 'localtab') { $('join-local-room').value = last.code; joinLocalConnect(); }
+      else if (last.mode === 'peerjs') { $('join-peer-room').value = last.code; joinPeerConnect(); }
+      else joinStatus('手动重连需重新交换信令码，请粘贴房主新生成的邀请码');
+    });
+    window.addEventListener('storage', function () {
+      if ($('screen-lobby').classList.contains('active')) refreshLobby();
+    });
     $('btn-join').addEventListener('click', function () {
       closeSessions();
       resetRuntime();
@@ -5826,6 +6074,12 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('btn-host-local-create').addEventListener('click', hostCreateLocalRoom);
     $('btn-host-start').addEventListener('click', hostStartGame);
     $('btn-host-back').addEventListener('click', leaveTable);
+    $('btn-manual-rejoin').addEventListener('click', function () {
+      releaseLandscape();
+      setHostMode('manual');
+      showScreen('host');
+      $('btn-host-start').textContent = '返回牌桌';
+    });
 
     $('btn-join-gen').addEventListener('click', joinManualGen);
     $('btn-join-copy').addEventListener('click', function () {
