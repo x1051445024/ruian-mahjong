@@ -638,7 +638,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">版本 r31（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r32（2026-12-14）· 联机建议房主与客人使用同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -649,9 +649,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       <div class="form">
         <label>昵称
           <input id="set-name" type="text" maxlength="12" placeholder="玩家" autocomplete="off">
-        </label>
-        <label>底分
-          <input id="set-base" type="number" min="1" max="20" step="1" value="1">
         </label>
         <label>索牌倒计时（秒）
           <input id="set-claimsec" type="number" min="3" max="30" step="1" value="8">
@@ -926,7 +923,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       jokerPairSelfDrawOnly: s.jokerPairSelfDrawOnly !== false,
       threeJokersWin: s.threeJokersWin !== false,
       kongPayments: s.kongPayments !== false,
-      baseScore: typeof s.baseScore === 'number' && isFinite(s.baseScore) && s.baseScore > 0 ? s.baseScore : 1,
       matchHands: typeof s.matchHands === 'number' && isFinite(s.matchHands) && s.matchHands >= 0 ? Math.floor(s.matchHands) : 8
     };
   }
@@ -1199,8 +1195,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       matchNo: 1,
       dealer: 0,
       streak: 0,
-      baseScore: st.baseScore,
-      handBase: st.baseScore,
       turn: 0,
       mustDraw: false,
       kongDrawPending: false,
@@ -1277,7 +1271,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     state.discardedTypes = [];
     state.result = null;
     state.kongLog = [];
-    state.handBase = state.baseScore;
 
     var dice = Math.floor(rng() * 6) + 1;
     state.indicator = state.wall.splice(dice * 3, 1)[0];
@@ -1444,19 +1437,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return out;
   }
 
-  /* 杠分立即结算：明杠点杠者付 2 底；补杠三家各付 1 底；暗杠三家各付 2 底 */
+  /* 杠分立即结算：明杠点杠者付 2 分；补杠三家各付 1 分；暗杠三家各付 2 分 */
   function payKong(state, p, kind, from) {
     if (!state.settings.kongPayments) return;
-    var base = state.handBase;
     var payments = [0, 0, 0, 0];
     var i, amt;
     if (kind === 'ming') {
-      amt = base * 2;
+      amt = 2;
       payments[from] = -amt;
       state.scores[from] -= amt;
       state.scores[p] += amt;
     } else {
-      amt = kind === 'an' ? base * 2 : base;
+      amt = kind === 'an' ? 2 : 1;
       for (i = 0; i < 4; i++) {
         if (i === p) continue;
         payments[i] = -amt;
@@ -1465,7 +1457,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       }
     }
     payments[p] = -payments.reduce(function (sum, n) { return sum + n; }, 0);
-    state.kongLog.push({ p: p, kind: kind, from: kind === 'ming' ? from : -1, base: base, payments: payments });
+    state.kongLog.push({ p: p, kind: kind, from: kind === 'ming' ? from : -1, payments: payments });
   }
 
   function claimTo(state, q, mustDraw) {
@@ -1710,7 +1702,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     state.kongDrawPending = false;
     state.pendingKong = null;
     state.claimMode = null;
-    state.result = { type: 'draw', dealer: state.dealer, handNo: state.handNo, base: state.handBase,
+    state.result = { type: 'draw', dealer: state.dealer, handNo: state.handNo,
       payments: [0, 0, 0, 0], handPayments: handPayments(state, [0, 0, 0, 0]) };
     markMatch(state);
     rotateAfterHand(state, null);
@@ -1787,8 +1779,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (!w) throw new Error('玩家' + p + '不能胡牌');
     var c = buildCtx(state, p, ctx);
     var selfDraw = !!ctx.selfDraw;
-    var base = state.handBase;
-    var amount = base * w.multiplier;
+    var amount = w.multiplier;
     var payments = [0, 0, 0, 0];
     var q;
     if (selfDraw) {
@@ -1822,7 +1813,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       soft: w.soft,
       pairUsesJoker: w.pairUsesJoker,
       multiplier: w.multiplier,
-      base: base,
       amount: amount,
       payments: payments,
       handPayments: handPayments(state, payments),
@@ -1867,8 +1857,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       mustDraw: state.mustDraw,
       kongDrawPending: state.kongDrawPending,
       streak: state.streak,
-      baseScore: state.baseScore,
-      handBase: state.handBase,
       settings: Object.assign({}, state.settings),
       wildTypes: state.wildTypes.slice(),
       indicator: state.indicator ? cloneTile(state.indicator) : null,
@@ -3507,11 +3495,12 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function validResult(r) {
     if (!record(r) || !validSeat(r.dealer) || !Number.isSafeInteger(r.handNo) || r.handNo < 0) return false;
     if (Object.prototype.hasOwnProperty.call(r, 'handPayments') && !four(r.handPayments, finite)) return false;
+    if (Object.prototype.hasOwnProperty.call(r, 'base') && !finite(r.base)) return false;
     if (r.type === 'draw') {
-      return finite(r.base) && (!Object.prototype.hasOwnProperty.call(r, 'payments') || four(r.payments, finite));
+      return !Object.prototype.hasOwnProperty.call(r, 'payments') || four(r.payments, finite);
     }
     return r.type === 'win' && validSeat(r.winner) && (r.from === null || validSeat(r.from)) &&
-      typeof r.selfDraw === 'boolean' && text(r.kind) && finite(r.base) && finite(r.amount) &&
+      typeof r.selfDraw === 'boolean' && text(r.kind) && finite(r.amount) &&
       [1, 2, 4, 6].indexOf(r.multiplier) >= 0 && four(r.payments, finite) &&
       arrayOf(r.winningCounts, count, 34) && r.winningCounts.length === 34 &&
       arrayOf(r.breakdown, text, 32) && (r.winningTileType == null || validType(r.winningTileType));
@@ -3520,7 +3509,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (!record(v) || !validSeat(v.p) || !validSeat(v.dealer) || !validSeat(v.turn) ||
         ['idle', 'playing', 'claims', 'ended'].indexOf(v.phase) < 0 ||
         !Number.isSafeInteger(v.handNo) || v.handNo < 0 || !record(v.settings) ||
-        !finite(v.streak) || !finite(v.handBase) || !finite(v.baseScore) ||
+        !finite(v.streak) ||
         typeof v.mustDraw !== 'boolean' || typeof v.canWinSelf !== 'boolean' ||
         !arrayOf(v.wildTypes, validType, 1) || !four(v.scores, finite) || !four(v.handCounts, count) ||
         !arrayOf(v.myHand, validTile, 18) || !count(v.wallCount) || !count(v.lingCount) ||
@@ -4384,7 +4373,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function defaultSettings() {
     return {
-      baseScore: 1,
       claimSeconds: 8,
       matchHands: 8,
       chowEnabled: false,
@@ -4429,7 +4417,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function engineSettings() {
     return {
-      baseScore: settings.baseScore,
       chowEnabled: settings.chowEnabled,
       selfDrawOnly: settings.selfDrawOnly,
       honorFirst: settings.honorFirst,
@@ -4895,10 +4882,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var round = (view.matchPlayed || 0) + (view.phase === 'ended' ? 0 : 1);
     meta.appendChild(el('span', null, '第' + (view.matchNo || 1) + '大局 · ' +
       (mhTotal ? Math.min(round, mhTotal) + '/' + mhTotal : view.handNo) + ' 局'));
-    meta.appendChild(el('span', null, '剩余 ' + view.wallCount + ' 张 · 底分 ' + view.handBase));
+    meta.appendChild(el('span', null, '剩余 ' + view.wallCount + ' 张'));
     if (view.settings.selfDrawOnly) meta.appendChild(el('span', null, '不可点炮'));
     meta.appendChild(el('span', 'dealer-info', '庄家：' + seatName(view.result ? view.result.dealer : view.dealer)));
-    $('streak').textContent = '连庄 ×' + handStreak;
+    $('streak').textContent = '连庄 ' + handStreak + ' 局';
     var winds = $('winds');
     winds.textContent = '';
     for (var pos = 0; pos < 4; pos++) {
@@ -5338,7 +5325,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (r.kongDraw) tags.push('杠上开花');
       body.appendChild(el('div', 'settle-line', '牌型：' + tags.join(' · ')));
       body.appendChild(el('div', 'settle-line',
-        '倍数：×' + r.multiplier + '（底分 ' + r.base + '）= ' + (r.selfDraw ? '三家各付 ' : (r.robbedKong ? '补杠者付 ' : '点炮者付 ')) + r.amount));
+        (r.selfDraw ? '三家各付 ' : (r.robbedKong ? '补杠者付 ' : '点炮者付 ')) + r.amount + ' 分'));
       if (r.winningCounts) {
         body.appendChild(el('div', 'settle-sub', '胡牌手牌' +
           (r.winningTileType != null ? '（胡 ' + E.typeName(r.winningTileType) + '）' : '')));
@@ -5983,7 +5970,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   /* ---------- 设置页 ---------- */
 
   function fillSettingsForm() {
-    $('set-base').value = settings.baseScore;
     $('set-claimsec').value = settings.claimSeconds;
     $('set-matchhands').value = String(settings.matchHands);
     $('set-chow').checked = settings.chowEnabled;
@@ -6002,9 +5988,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function readSettingsForm() {
-    var base = parseInt($('set-base').value, 10);
     var sec = parseInt($('set-claimsec').value, 10);
-    settings.baseScore = (base >= 1 && base <= 20) ? base : 1;
     settings.claimSeconds = (sec >= 3 && sec <= 30) ? sec : 8;
     var mh = parseInt($('set-matchhands').value, 10);
     settings.matchHands = (mh === 0 || mh === 4 || mh === 8 || mh === 12 || mh === 16) ? mh : 8;
