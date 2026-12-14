@@ -400,7 +400,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-rack, .seat-melds, .seat-backs, .meld, #me-melds { display: flex; align-items: flex-end; gap: 1px; }
 .seat-rack { position: absolute; align-items: center; padding: 4px; gap: 5px; pointer-events: auto;
   justify-content: safe center; overflow: auto; scrollbar-width: none; }
-#seat-top .seat-rack { width: 36%; top: 1%; left: 32%; }
+#seat-top .seat-rack { width: 36%; top: 1%; left: 32%; padding: 2px 4px; }
 .seat-melds, .meld { flex: none; }
 .seat-melds { gap: 5px; }
 .seat-melds:empty, .seat-discards:empty, #my-discards:empty, #me-melds:empty, #me-info:empty { display: none; }
@@ -411,28 +411,32 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .side .seat-backs, .side .seat-melds, .side .meld { flex-direction: column; }
 .side .seat-backs { min-height: var(--stack-min); }
 .side .seat-backs .back { width: calc(var(--back) * 1.65); height: var(--back); min-height: 5px; }
-.side .seat-melds { --tw-xs: min(22px, var(--h) * .024); }
+#seat-top .seat-melds { --tw-xs: min(31.25px, var(--h) * .06, var(--usable-width) * .03125); }
+.side .seat-melds { --tw-xs: min(27.5px, var(--h) * .03); }
 .side .seat-discards .tile, .side .seat-melds .tile {
   margin: calc(var(--tile-width) * -.19) calc(var(--tile-width) * .19);
   transform: rotate(var(--seat-angle));
 }
-#seat-left { --seat-angle: 90deg; } #seat-right { --seat-angle: -90deg; }
-.meld .sideways { transform: rotate(-90deg); margin: 0 calc(var(--tile-width) * .19) calc(var(--tile-width) * -.19); }
-.source-arrow { position: absolute; top: -3px; left: -3px; background: #057238; font: bold 11px/1 sans-serif; color: #fff; }
+#seat-left { --seat-angle: 90deg; --arrow-rotate: -90deg; } #seat-right { --seat-angle: -90deg; --arrow-rotate: 90deg; }
+/* 副露来源牌不再横置；左下角绿色箭头随牌旋转后仍保持屏幕方向。 */
+.source-arrow { position: absolute; bottom: -2px; left: -2px; z-index: 2; display: grid; place-items: center;
+  width: clamp(9px, calc(var(--tile-width) * .34), 15px); height: clamp(9px, calc(var(--tile-width) * .34), 15px);
+  border-radius: 2px; background: #057238; color: #fff; box-shadow: 0 0 0 1px #d9ffe9;
+  font: bold clamp(7px, calc(var(--tile-width) * .28), 11px)/1 sans-serif; transform: rotate(var(--arrow-rotate, 0deg)); }
 
 /* 牌河固定六张换行或换列，长牌河按所占行数缩小。 */
 .seat-discards, #my-discards { overflow: visible; }
 .seat-discards, #my-discards {
-  --tw-s: min(34px, var(--usable-width) * .029, (var(--h) * .16 / var(--rows) - 4px) / 1.38);
+  --tw-s: min(42px, var(--usable-width) * .03625, (var(--h) * .20 / var(--rows) - 4px) / 1.38);
   --th-s: calc(var(--tw-s) * 1.38); position: absolute; display: grid; gap: 4px 2px;
   grid-template-columns: repeat(6, var(--tw-s)); left: 50%; transform: translateX(-50%);
 }
-#seat-top .seat-discards { top: 10%; }
+#seat-top .seat-discards { top: calc(10% + 5px); }
 #my-discards { bottom: 27%; }
 #my-discards .tile { --tile-width: var(--tw-s); }
 .side .seat-discards {
   grid-template-rows: repeat(6, var(--tw-s)); grid-auto-flow: column; grid-auto-columns: var(--th-s);
-  --tw-s: min(34px, var(--h) * .052, (var(--usable-width) * .17 / var(--rows) - 4px) / 1.38);
+  --tw-s: min(42px, var(--h) * .065, (var(--usable-width) * .17 / var(--rows) - 4px) / 1.38);
   grid-template-columns: none; top: 41%; transform: translateY(-50%); gap: 2px 4px;
 }
 #seat-left .seat-discards { left: 25%; }
@@ -485,7 +489,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #my-discards { --new-shift: translateY(-16px); }
 .seat-discards .tile.new, #my-discards .tile.new {
   /* 新牌放大 1.75 倍并向桌心平移（平移在旋转之前，保证屏幕方向）；弃牌池 overflow 可见不裁切。 */
-  transform: var(--new-shift, translateY(0)) rotate(var(--seat-angle, 0deg)) scale(1.75); z-index: 30;
+  transform: var(--new-shift, translateY(0)) rotate(var(--seat-angle, 0deg)) scale(1.75); z-index: 30; pointer-events: auto;
   background: linear-gradient(125deg, #fffef4, #f3e3ad);
   outline: 2px solid #ffce58; outline-offset: 0;
   box-shadow: 0 0 10px #ffc848c9, 0 6px 12px #001b19b8;
@@ -909,7 +913,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r39（2026-12-14）</p>
+        <p class="foot">版本 r40（2026-12-14）</p>
       </footer>
     </div>
   </section>
@@ -5170,14 +5174,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         var node = back ? backEl(size) : tileEl(t.type, size);
         units++;
         if (!concealed && md.from != null && md.from !== q && i === source) {
+          // 被索取的牌与其他牌同向，左下角绿色箭头指向来源座位在屏幕上的方位。
           node.classList.add('claimed');
           node.title += ' · 来自' + seatName(md.from);
-          if (side) {
-            node.appendChild(el('span', 'source-arrow', ['↓', '→', '↑', '←'][(md.from - q + 4) % 4]));
-          } else {
-            node.classList.add('sideways');
-            units += .38;
-          }
+          node.appendChild(el('span', 'source-arrow',
+            ['↓', '→', '↑', '←'][(md.from - mySeat + 4) % 4]));
         }
         group.appendChild(node);
       });
