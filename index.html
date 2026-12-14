@@ -385,6 +385,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   --me-width: 106px; --me-height: 32px; --hand-bottom: 12px; --hand-gap: 6px;
   --hand-tw: min(72px, var(--h) * .109);
   --me-gap: max(var(--hand-gap), calc(var(--hand-tw) * .27 + 2px));
+  /* 右侧语音按钮区宽度（同 #btn-record），索牌按钮组据此预留位置。 */
+  --voice-w: 88px; --voice-extra: 18px;
 }
 /* 信息框移到手牌左上方，底边随手牌高度与抬牌间距变化；听牌条显示与否都不改变它的位置。 */
 #me-info { left: 12px; bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap));
@@ -505,7 +507,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   gap: 4px; padding-bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap) + var(--me-height) + 4px); }
 #tenpai-bar { position: relative; left: 1%; display: flex; align-items: center; gap: 8px; padding: 3px 8px;
   max-width: 64%; border-radius: 6px; background: #002822f5; white-space: nowrap; }
-#actions:not(:empty) ~ #tenpai-bar { max-width: 49%; }
+#actions:not(:empty) ~ #tenpai-bar { max-width: calc(33% - var(--voice-extra)); }
 #tenpai-bar strong { flex: none; font: 23px/1 var(--brush); color: #ffcf52; text-shadow: 0 2px #673704; }
 .tenpai-list { display: flex; flex-wrap: wrap; min-width: 0; gap: 6px 8px; }
 .tenpai-list.compact { --tw-xs: min(22px, var(--h) * .043, var(--usable-width) * .023); gap: 5px; }
@@ -517,8 +519,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #bottom:has(#tenpai-bar:not(.hidden)) #hint { left: auto; right: 2%; bottom: 19%; transform: none; }
 #bottom:has(#tenpai-bar:not(.hidden)) #hint::before, #bottom:has(#tenpai-bar:not(.hidden)) #hint::after { display: none; }
 #table:has(#tenpai-bar:not(.hidden)):has(#hint:not(:empty)) #turn-box { visibility: hidden; }
-#actions { position: absolute; right: 1%; bottom: 25%; z-index: 6; display: flex; gap: 4px 5px; align-items: center;
-  justify-content: flex-end; flex-wrap: wrap; max-width: 48%; overflow: visible; pointer-events: auto; }
+#actions { position: absolute; right: calc(1% + var(--voice-w) + 14px); bottom: 25%; z-index: 6; display: flex; gap: 4px 5px; align-items: center;
+  justify-content: flex-end; flex-wrap: wrap; max-width: calc(48% - var(--voice-extra)); overflow: visible; pointer-events: auto; }
 #actions:empty, #claim-timer:empty { display: none; }
 #claim-timer { color: #ffe194; font-weight: bold; white-space: nowrap; }
 .act, #claim-flash span { position: relative; isolation: isolate; flex: none; color: #ffd759; border: 0; padding: 0;
@@ -774,6 +776,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   .topbar-right { gap: 2px; }
   #topbar .topbar-right .btn { padding-inline: 4px; }
   .voice-tools { gap: 2px; }
+  #bottom { --voice-w: 70px; --voice-extra: 0px; }
   .avatar { width: 24px; height: 26px; font-size: 19px; }
   .seat-head { gap: 0 2px; padding: 2px; line-height: 1.3; }
   .seat-head .held-controls .btn { font-size: 11px; padding: 3px 2px; min-height: 25px; }
@@ -906,7 +909,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r38（2026-12-14）</p>
+        <p class="foot">版本 r39（2026-12-14）</p>
       </footer>
     </div>
   </section>
