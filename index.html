@@ -638,7 +638,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">版本 r28（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r29（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -2597,6 +2597,16 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
             self._reconnectPeer();
             return;
           }
+          /* 房主刷新恢复时旧连接可能还没被信令服务器回收，同房间码会先撞 unavailable-id：
+           * 同一台信令隔 1.5 秒重试两次，仍占用再换另一台信令，都不行才报错。 */
+          if (type === 'unavailable-id' && self.role === 'host' && !settled && !self.isClosed) {
+            self._idRetries = (self._idRetries || 0) + 1;
+            if (self._idRetries <= 2) {
+              setTimeout(function () { if (!settled && !self.isClosed) startPeer(!brokerFallbackTried); }, 1500);
+              return;
+            }
+            if (self._switchBroker && self._switchBroker()) return;
+          }
           var text = 'PeerJS 出错：' + (type || (err && err.message) || '未知错误');
           if (type === 'unavailable-id') text = '房间码已被占用，请重新生成';
           if (!settled) { settled = true; reject(new Error(text)); }
@@ -3035,18 +3045,24 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       // 只有通过 hello 后才能分配座位、接收手牌或提交动作。
       if (!self.connecting.has(transport) || msg.type !== 'hello' || typeof msg.name !== 'string') return;
       if (msg.v !== NET_VERSION) return reject('版本不一致：请刷新页面到最新版后重新连接');
+      /* 令牌优先匹配原座：座位留桌时直接恢复；座位仍显示在线但旧通道已半开
+       * （如客人切换网络后重连、房主尚未察觉断线）时凭令牌接管原座并关掉旧通道，
+       * 避免客人被分到空位、原座变成无人能回的留桌座卡住牌局。 */
       var held = self.seats.findIndex(function (s) {
-        return s.kind === 'held' && !!s.seatToken && s.seatToken === msg.seatToken;
+        return (s.kind === 'held' || (s.kind === 'human' && s.remote)) &&
+          !!s.seatToken && typeof msg.seatToken === 'string' && s.seatToken === msg.seatToken;
       });
       var p = held >= 0 ? held : self._freeSeat();
       if (p < 0) return reject('房间已满，留桌座位需原令牌重连');
       var old = self.seats[p];
+      var oldTransport = held >= 0 && old.kind === 'human' && old.transport && old.transport !== transport ? old.transport : null;
       self.connecting.delete(transport);
       seat = p;
       self.seats[p] = {
         kind: 'human', name: held >= 0 ? old.name : msg.name.slice(0, 12) || ('玩家' + (p + 1)),
         seatToken: held >= 0 ? old.seatToken : newSeatToken(), transport: transport, remote: true, actionId: 0
       };
+      if (oldTransport) { try { oldTransport.close(); } catch (e) { /* 旧通道关闭失败不影响接管 */ } }
       self._onMessage(p, msg);
     });
     // 同步内存传输可立即返回座号，异步传输以 welcome 为准。
