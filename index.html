@@ -638,7 +638,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
         <button id="btn-settings" class="btn ghost">规则设置</button>
       </div>
-      <p class="foot">版本 r30（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+      <p class="foot">版本 r31（2026-12-14）· 联机时房主与客人请刷新到同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
     </div>
   </section>
 
@@ -1444,14 +1444,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return out;
   }
 
-  /* 杠分立即结算：明杠点杠者付 1 底；补杠三家各付 1 底；暗杠三家各付 2 底 */
+  /* 杠分立即结算：明杠点杠者付 2 底；补杠三家各付 1 底；暗杠三家各付 2 底 */
   function payKong(state, p, kind, from) {
     if (!state.settings.kongPayments) return;
     var base = state.handBase;
     var payments = [0, 0, 0, 0];
     var i, amt;
     if (kind === 'ming') {
-      amt = base;
+      amt = base * 2;
       payments[from] = -amt;
       state.scores[from] -= amt;
       state.scores[p] += amt;
