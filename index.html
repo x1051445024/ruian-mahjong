@@ -410,8 +410,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-rack, .seat-melds, .seat-backs, .meld, #me-melds { display: flex; align-items: flex-end; gap: 1px; }
 .seat-rack { position: absolute; align-items: center; padding: 4px; gap: 5px; pointer-events: auto;
   justify-content: safe center; overflow: auto; scrollbar-width: none; }
-#seat-top .seat-rack { width: 40%; top: 0; left: 30%; padding: 0 4px 2px; }
+#seat-top .seat-rack { width: 40%; top: 7px; left: 30%; padding: 0 4px 2px; }
 .seat-melds, .meld { flex: none; }
+.meld-stack { --tile-width: var(--tw); --tile-depth: min(5px, var(--tile-width) * .08);
+  position: relative; display: flex; align-items: flex-end; flex: none; }
+.meld-stack.xs { --tile-width: var(--tw-xs); --tile-depth: 1px; }
 .seat-melds { gap: 5px; }
 .seat-melds:empty, .seat-discards:empty, #my-discards:empty, #me-melds:empty, #me-info:empty { display: none; }
 .seat-backs { min-width: 0; }
@@ -435,6 +438,21 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .side .seat-discards .tile, .side .seat-melds .tile {
   margin: calc(var(--tile-width) * -.19) calc(var(--tile-width) * .19);
   transform: rotate(var(--seat-angle));
+}
+.side .meld-stack { flex-direction: column; align-items: center; }
+.side .seat-melds .meld-stack {
+  margin: calc(var(--tile-width) * -.19) calc(var(--tile-width) * .19);
+}
+.side .seat-melds .meld-stack > .tile { margin: 0; }
+/* 杠的第四张叠放在中间牌上：同向、略微上移并加重阴影，露出下层牌面。 */
+.meld-stack > .tile.stacked {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  transform: translateY(-16%);
+  box-shadow: inset 1px 1px 1px #fff, inset -1px -2px 1px #c7cfc588,
+    0 2px 3px #00191580, 0 5px 8px #00191580, 0 9px 12px #00191566;
+}
+.side .seat-melds .meld-stack > .tile.stacked {
+  transform: rotate(var(--seat-angle)) translateY(-16%);
 }
 #seat-left { --seat-angle: 90deg; --arrow-rotate: -90deg; } #seat-right { --seat-angle: -90deg; --arrow-rotate: 90deg; }
 /* 副露来源牌不再横置；左下角绿色箭头随牌旋转后仍保持屏幕方向。 */
@@ -942,7 +960,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r42（2026-12-14）</p>
+        <p class="foot">版本 r44（2026-12-14）</p>
       </footer>
     </div>
   </section>
@@ -5189,28 +5207,51 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     parent.appendChild(controls);
   }
 
+  function buildMeldGroup(md, size, decorate) {
+    var group = el('div', 'meld' + (md.kind === 'kong' ? ' kong' : ''));
+    var concealed = md.kongType === 'an';
+    // 碰、明杠和补杠的来源牌均在首位，吃牌按牌型排序。
+    var source = md.kind === 'chow' ? md.tiles.findIndex(function (t) { return t.type === md.claimedType; }) : 0;
+    function baseNode(i) {
+      var t = md.tiles[i];
+      var back = concealed && md.kind === 'kong';
+      var node = back ? backEl(size) : tileEl(t.type, size);
+      if (decorate) decorate(node, i, concealed, source, false);
+      return node;
+    }
+    if (md.kind === 'kong' && md.tiles.length >= 4) {
+      // 杠按实物摆法：三张平放，第四张叠放在中间那张上面（叠放牌不占横向宽度）。
+      group.appendChild(baseNode(0));
+      var stack = el('div', 'meld-stack' + (size ? ' ' + size : ''));
+      stack.appendChild(baseNode(1));
+      var stacked = tileEl((md.tiles[3] || md.tiles[2]).type, size);
+      stacked.classList.add('stacked');
+      if (decorate) decorate(stacked, 3, concealed, source, true);
+      stack.appendChild(stacked);
+      group.appendChild(stack);
+      group.appendChild(baseNode(2));
+    } else {
+      md.tiles.forEach(function (t, i) { group.appendChild(baseNode(i)); });
+    }
+    return group;
+  }
+
   function renderMelds(container, q, side, handCount) {
     container.textContent = '';
     var units = 0;
     var entries = [];
     view.melds[q].forEach(function (md) {
-      var group = el('div', 'meld');
-      var concealed = md.kongType === 'an';
-      // 碰、明杠和补杠的来源牌均在首位，吃牌按牌型排序。
-      var source = md.kind === 'chow' ? md.tiles.findIndex(function (t) { return t.type === md.claimedType; }) : 0;
-      md.tiles.forEach(function (t, i) {
-        var size = q === mySeat ? '' : 'xs';
-        var back = concealed && (i === 0 || i === md.tiles.length - 1);
-        var node = back ? backEl(size) : tileEl(t.type, size);
-        units++;
+      var size = q === mySeat ? '' : 'xs';
+      var group = buildMeldGroup(md, size, function (node, i, concealed, source) {
         if (!concealed && md.from != null && md.from !== q && i === source) {
           // 被索取的牌与其他牌同向，不加箭头标记（用户 2026-12-14 要求去掉）。
           node.classList.add('claimed');
           node.title += ' · 来自' + seatName(md.from);
         }
-        group.appendChild(node);
       });
-      entries.push({ node: group, tiles: md.tiles.length });
+      var slots = md.kind === 'kong' ? 3 : Math.min(3, md.tiles.length);
+      units += slots;
+      entries.push({ node: group, tiles: slots });
     });
     var backN = handCount || 0;
     if (side && q !== mySeat) {
@@ -5887,10 +5928,29 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   /* ---------- 结算弹窗 ---------- */
 
-  function tilesFromCounts(counts) {
+  function tilesFromCounts(counts, winner) {
     var box = el('div', 'settle-tiles');
-    for (var t = 0; t < counts.length; t++) {
-      for (var k = 0; k < counts[t]; k++) box.appendChild(tileEl(t, 'xs'));
+    var melds = (winner != null && view && view.melds && view.melds[winner]) || [];
+    if (melds.length) {
+      var remaining = counts.slice();
+      var valid = true;
+      melds.forEach(function (md) {
+        for (var i = 0; i < 3 && i < md.tiles.length; i++) {
+          var type = md.tiles[i].type;
+          if (!(remaining[type] > 0)) valid = false;
+          else remaining[type]--;
+        }
+      });
+      if (valid) {
+        for (var t = 0; t < remaining.length; t++) {
+          for (var k = 0; k < remaining[t]; k++) box.appendChild(tileEl(t, 'xs'));
+        }
+        melds.forEach(function (md) { box.appendChild(buildMeldGroup(md, 'xs')); });
+        return box;
+      }
+    }
+    for (var t2 = 0; t2 < counts.length; t2++) {
+      for (var k2 = 0; k2 < counts[t2]; k2++) box.appendChild(tileEl(t2, 'xs'));
     }
     return box;
   }
@@ -5962,7 +6022,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (r.winningCounts) {
       var hand = el('div', 'settle-hand');
       hand.appendChild(el('span', null, r.winningTileType != null ? '胡 ' + E.typeName(r.winningTileType) : '胡牌手牌'));
-      hand.appendChild(tilesFromCounts(r.winningCounts));
+      hand.appendChild(tilesFromCounts(r.winningCounts, r.winner));
       body.appendChild(hand);
     }
     if (kl.length) {
