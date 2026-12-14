@@ -386,7 +386,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #table:has(#held-wait:not(:empty)) #center { visibility: hidden; }
 .voice-bubble { position: absolute; top: 100%; left: 0; z-index: 4; background: #fff7da; color: #3e2719; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
 #me-info .voice-bubble { top: auto; bottom: 100%; }
-#seat-top .seat-head { left: 72%; top: 2%; }
+#seat-top .seat-head { left: 84%; top: 2%; }
 #seat-top .seat-head.held { width: min(145px, 11%); left: 65%; top: 11%; }
 #seat-left .seat-head, #seat-right .seat-head { top: 36%; }
 #seat-left .seat-head { left: 1%; }
@@ -408,9 +408,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #me-info .badge + .badge + .badge { grid-area: 2/4; justify-self: end; }
 #me-info .badge + .badge + .badge ~ .seat-score { grid-column-end: 4; }
 .seat-rack, .seat-melds, .seat-backs, .meld, #me-melds { display: flex; align-items: flex-end; gap: 1px; }
-.seat-rack { position: absolute; align-items: center; padding: 4px; gap: 5px; pointer-events: auto;
+.seat-rack { position: absolute; align-items: center; padding: 4px; gap: 5px; pointer-events: none;
   justify-content: safe center; overflow: auto; scrollbar-width: none; }
-#seat-top .seat-rack { width: 40%; top: 7px; left: 30%; padding: 0 4px 2px; }
+#seat-top .seat-rack { width: 64%; top: 7px; left: 18%; padding: 0 4px 2px; }
+#seat-top .seat-rack { justify-content: space-between; }
+#seat-top .seat-melds { transform: translateY(-5px); }
 .seat-melds, .meld { flex: none; }
 .meld-stack { --tile-width: var(--tw); --tile-depth: min(5px, var(--tile-width) * .08);
   position: relative; display: flex; align-items: flex-end; flex: none; }
@@ -419,14 +421,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-melds:empty, .seat-discards:empty, #my-discards:empty, #me-melds:empty, #me-info:empty { display: none; }
 .seat-backs { min-width: 0; }
 .seat-backs .tile.back { --tile-width: var(--back); flex-shrink: 1; min-width: 0; }
-.side .seat-rack { top: 14%; height: 55%; flex-direction: column; overflow: visible; }
-/* 左右副露贴弃牌池外侧对齐，增宽时向桌外侧展开，避免压到牌河。 */
-#seat-left .seat-rack { left: auto; right: calc(75% + 3px); }
-#seat-right .seat-rack { right: auto; left: calc(75% + 3px); }
+.side .seat-rack { top: 9%; height: 67%; width: 20%; box-sizing: border-box; flex-direction: column;
+  justify-content: space-between; overflow: visible; }
+/* 左右副露收在外侧上角，牌背留在边缘，不占中央弃牌区域。 */
+#seat-left .seat-rack { left: 1%; right: auto; align-items: flex-start; }
+#seat-right .seat-rack { right: 1%; left: auto; align-items: flex-end; }
 .side .seat-backs, .side .meld { flex-direction: column; }
-.side .seat-melds { flex-direction: row; align-items: flex-end; gap: 5px; }
+.side .seat-melds { order: -1; width: 100%; flex-direction: row; align-items: flex-start; gap: 2px; }
+#seat-left .seat-melds { justify-content: flex-start; }
+#seat-right .seat-melds { justify-content: flex-end; }
 #seat-right .seat-melds { flex-direction: row-reverse; }
 .meld-col { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: none; }
+.side .meld-col { flex-direction: row; align-items: flex-start; gap: 2px; }
 .side .seat-backs { min-height: var(--stack-min); }
 #seat-left .seat-backs { align-self: flex-end; }
 #seat-right .seat-backs { align-self: flex-start; }
@@ -464,19 +470,21 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 /* 牌河固定六张换行或换列，长牌河按所占行数缩小。 */
 .seat-discards, #my-discards { overflow: visible; }
 .seat-discards, #my-discards {
-  --th-s: calc(var(--tw-s) * 1.38); position: absolute; display: grid; gap: 4px 2px;
+  --th-s: calc(var(--tw-s) * 1.38); position: absolute; display: grid; gap: 2px 1px;
   grid-template-columns: repeat(var(--cols, 6), var(--tw-s)); left: 50%; transform: translateX(-50%);
+  padding: 3px; border: 1px solid #91d1bd38; border-radius: 5px; background: #063f3530;
 }
 #my-discards { --tw-s: min(42px, var(--usable-width) * .03625, (var(--h) * .20 / var(--rows, 2) - 4px) / 1.38); }
-#seat-top .seat-discards { top: calc(10% + 5px); }
-#my-discards { bottom: 27%; }
+#seat-top .seat-discards { left: 47%; top: calc(7% + 5px); }
+#my-discards { bottom: 22%; }
+@media (max-width: 760px) and (orientation: landscape) { #seat-top .seat-discards { left: 42%; } }
 #my-discards .tile { --tile-width: var(--tw-s); }
 .side .seat-discards {
   grid-template-rows: repeat(6, var(--tw-s)); grid-auto-flow: column; grid-auto-columns: var(--th-s);
-  grid-template-columns: none; top: 41%; transform: translateY(-50%); gap: 2px 4px;
+  grid-template-columns: none; top: 41%; transform: translateY(-50%); gap: 2px 3px;
 }
-#seat-left .seat-discards { left: 25%; }
-#seat-right .seat-discards { left: auto; right: 25%; direction: rtl; }
+#seat-left .seat-discards { left: 26%; }
+#seat-right .seat-discards { left: auto; right: 26%; direction: rtl; }
 #center { position: relative; align-self: center; justify-self: center; top: -9%; text-align: center; }
 #wall-box { position: relative; width: min(136px, var(--h) * .206, var(--usable-width) * .127); aspect-ratio: 1; margin: auto;
   display: grid; place-items: center; border-radius: 16%; border: 2px solid #968553;
@@ -960,7 +968,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r47（2026-12-15）</p>
+        <p class="foot">版本 r48（2026-12-15）</p>
       </footer>
     </div>
   </section>
@@ -5174,7 +5182,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function renderDiscards(disc, q) {
     disc.textContent = '';
     var tableWidth = $('table').clientWidth || window.innerWidth || 844;
-    var cols = Math.max(6, Math.min(10, Math.floor((tableWidth * .92 + 2) / 38)));
+    var cols = Math.max(6, Math.min(8, Math.floor((tableWidth * .72 + 2) / 38)));
     disc.setAttribute('style', '--cols:' + cols + ';--rows:' + Math.max(2, Math.ceil(view.discards[q].length / cols)));
     var last = view.lastDiscard;
     view.discards[q].forEach(function (tile, index, list) {
@@ -5318,7 +5326,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var turn = view.phase === 'playing' && view.turn === q;
     node.className = 'seat' + (side ? ' side' : '') + (turn ? ' turn' : '');
     // 座位根节点与弃牌池共用 --rows，副露与弃牌按同一公式取牌宽。
-    node.setAttribute('style', '--rows:' + Math.max(2, Math.ceil(view.discards[q].length / 6)));
+    var discardCols = Math.max(6, Math.min(8, Math.floor((($('table').clientWidth || window.innerWidth || 844) * .72 + 2) / 38)));
+    node.setAttribute('style', '--rows:' + Math.max(2, Math.ceil(view.discards[q].length / (side ? 6 : discardCols))));
     var head = el('div', 'seat-head');
     renderPlayer(head, q);
     node.appendChild(head);
