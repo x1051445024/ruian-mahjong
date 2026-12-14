@@ -12,6 +12,8 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLnkZ7lronpurvlsIYiPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iOTYiIGZpbGw9IiMwZDNiMmEiLz4KICA8cmVjdCB4PSIyMCIgeT0iMjAiIHdpZHRoPSI0NzIiIGhlaWdodD0iNDcyIiByeD0iODAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmNmI0ZCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPHJlY3QgeD0iMTUwIiB5PSI3MCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI0MDAiIHJ4PSIzMCIgZmlsbD0iIzA2MzAxZiIgb3BhY2l0eT0iMC41NSIvPgogIDxyZWN0IHg9IjEzNiIgeT0iNTYiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDAwIiByeD0iMzAiIGZpbGw9IiNmYmZhZjIiIHN0cm9rZT0iI2Q0YTAxNyIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogIDxyZWN0IHg9IjE3NiIgeT0iMTc2IiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEyMCIgcng9IjEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjNjI4MjgiIHN0cm9rZS13aWR0aD0iMjYiLz4KICA8bGluZSB4MT0iMjU2IiB5MT0iMTIwIiB4Mj0iMjU2IiB5Mj0iMzkyIiBzdHJva2U9IiNjNjI4MjgiIHN0cm9rZS13aWR0aD0iMjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjM5NiIgY3k9IjkyIiByPSIyNiIgZmlsbD0iI2Q0YTAxNyIvPgogIDxjaXJjbGUgY3g9IjM5NiIgY3k9IjkyIiByPSIxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmJmYWYyIiBzdHJva2Utd2lkdGg9IjUiLz4KPC9zdmc+Cg==">
 <style>
 /* 行楷子集字体（Ma Shan Zheng, SIL OFL 1.1，含牌面 17 字（含伍）） */
+/* 大厅标题：瑞安麻将 */
+@font-face {font-family:'MJTitle';src:url(data:font/ttf;base64,AAEAAAAOAIAAAwBgR1BPU0R0THUAAAEkAAAAHkdTVUJEdEx1AAABRAAAAB5PUy8yVpQQeQAAAlQAAABgY21hcNAH+2EAAAIAAAAAVGdhc3AAAAAQAAAA9AAAAAhnbHlm73KE8QAABNQAAAz6aGVhZBgGrKwAAAHIAAAANmhoZWEGcAa0AAABpAAAACRobXR4FFwBhgAAAQwAAAAYbG9jYQ0QCfwAAAD8AAAADm1heHAAHwKNAAABZAAAACBuYW1lLORJeAAAArQAAAIgcG9zdP+fADIAAAGEAAAAIHByZXBoBoyFAAAA7AAAAAe4Af+FsASNAAABAAH//wAPAAAAYAGsAx8E5wZ9Bn0AAAPoAIQD6ABvA+gAFwPoAFgD6AAkANQAAAABAAAACgAcABwAAURGTFQACAAEAAAAAP//AAAAAAAAAAEAAAAKABwAHAABREZMVAAIAAQAAAAA//8AAAAAAAAAAQAAAAYCIAAQAGsABQABAAAAAAAAAAAAAAAAAAMAAQADAAAAAAAA/5wAMgAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAANw/4gAAAPo/xD/VgPtA+gAAAAAAAAAAAAAAAAAAAAGAAEAAAACAMVYF4NXXw889QADA+gAAAAAz2q0ywAAAADmhrQb/xD+iwPtA5MAAAAGAAIAAAAAAAAAAAACAAAAAwAAABQAAwABAAAAFAAEAEAAAAAMAAgAAgAEACBbiVwGdF6eu///AAAAIFuJXAZ0Xp67////5aR4o/yLpWFJAAEAAAAAAAAAAAAAAAAABAPdAZAABQAAAooCWAAAAEsCigJYAAABXgAyATAAAAAAAAAAAAAAAAAAAAADCAEAAAAAABIAAAAAWllFQwDAACCeuwNw/4gAAAPoAXUAEAAAAAAAAAH6AvgAAAAgAAIAAAAIAGYAAwABBAkAAAC2AQQAAwABBAkAAQAaAOoAAwABBAkAAgAOANwAAwABBAkAAwA8AKAAAwABBAkABAAqAHYAAwABBAkABQAaAFwAAwABBAkABgAmADYAAwABBAkADgA2AAAAaAB0AHQAcABzADoALwAvAG8AcABlAG4AZgBvAG4AdABsAGkAYwBlAG4AcwBlAC4AbwByAGcATQBhAFMAaABhAG4AWgBoAGUAbgBnAC0AUgBlAGcAdQBsAGEAcgBWAGUAcgBzAGkAbwBuACAAMgAuADAAMAAzAE0AYQAgAFMAaABhAG4AIABaAGgAZQBuAGcAIABSAGUAZwB1AGwAYQByADIALgAwADAAMwA7AFoAWQBFAEMAOwBNAGEAUwBoAGEAbgBaAGgAZQBuAGcALQBSAGUAZwB1AGwAYQByAFIAZQBnAHUAbABhAHIATQBhACAAUwBoAGEAbgAgAFoAaABlAG4AZwBDAG8AcAB5AHIAaQBnAGgAdAAgADIAMAAxADgAIABUAGgAZQAgAE0AYQBTAGgAYQBuAFoAaABlAG4AZwAgAFAAcgBvAGoAZQBjAHQAIABBAHUAdABoAG8AcgBzACAAKABoAHQAdABwAHMAOgAvAC8AZwBpAHQAaAB1AGIALgBjAG8AbQAvAGcAbwBvAGcAbABlAGYAbwBuAHQAcwAvAG0AYQBzAGgAYQBuAHoAaABlAG4AZwApAAIAhP+tA28DTgAXADwAAAEyHgIHBgcGBgcGByUiJjc2NjcSNzY3AwYWNjcyPgIyFxYWMzQ2NzY2NzYmBgciJiYiJiMiIiMQAwYGAwwUJBwPAgkVEyEIB2b+QCc7AQISCiwQB2ZtASQ9Iwo7S0o3CBorEhcQCg0DAiY9Igg4TEw4CBktEicGEgNKHy4wEVjUs+MwGwIEIhwslmoBpnAbAvzVEAkCAQICAQEEA3T7h01sHxAJAgEBAQH+8v7IMUMAAAMAb/+RA3kDMwCCAJMA5gAAATYzNhcWFgcGBwYHBhcyMzM3NjQzMh8CFjc2FxYWBwYiJyYnJgcGBwYGBwYHBhYXFhYXFhYVFBYUBhQHBgYjIi4CJyYmIyIGBw4CIgYGJyY2NzY3Nz4CNTQmIyImNTQnJjc2JgYHBgcGBgcGJyYmNzY3Njc2NzY2NzY3NjU0NhM0JyYGBwYGBwYWFxY1NDc2AzQ2Fh8CBwYWFxYXHgIXFhYXFgcGBicmIyIGBwYmNz4DJyYmJycHBiInJiYHBgYjIgYHBhQGFAYWBwYjIiYnJjY3Njc2NjMyPgIzMicmAbQGAwkRCQYHDQYDAwIIBhIfCAgJEgsIRkcsTRoTBRELFyIjPmgLBgICDgQFCAIPIyANDxQsDAwRCwsPFxkSLwwLJAIEJQ8YLAkIKTkFBBIvGA8ZCAMSLBASDAQKIBUFOwkHGRMqBQ0fDg4DAzFbHxIhGQoDDhAHD0ADCDoDAxECAhAZHgUUZQI7BRoUAQIIEkk0EkMSESESAQIMDRcXGQ4JRhkDAgECFwwPAwJMJSoPDwcNCgoUGh8ICjELDwwJCQYMGhIaAwIDCAsHDBcOCjg+JQYKCQ0CDgMBIRM0Bw8cEgcFAhEQEhwSAgQEBg8MNg4LCwsDCAoFEhEtBgYhCg4YFgwJDjAHBAUfBQkTDQUNIj0ICB0YDRUbDRobBQQSKhUUHwsIGwQECwkODAMGSTIFBwMFBAQQBg0UCRgHCw0YAwEGBAQHSycNCwse/vgQAQEHAgQqCwoMCgkKBAwuAiQbAgMFHRcYFw0DBwwDBAwJERIQERIUCwIDDggBAgMHIAkjBAYXBgcMDQwIAwIDChAICBkUGxokChkiHRIQEBcSIBocDQsQFwAHABf/sAPNAxEAFQAjADIAQwBYAOkA/gAAJRY2HgIyFhUUBwYGJyYmJyYmNTQ2ATY2FxYWBwYnJiYnJiYlNhcWFhcWFgcGJyYmJyY3NBcWFxYWBwYGJyYmJyYmNjc2NjIWFxYHDgQHBjU0NjY3NiU2MzIWFxYHBhYXFjc2MzI2NTQyNhcWFxc3Njc2FhcWFgcGBwYGJyYmBwYGDwIGBwYGJyYjIiY1NCYjIiYiNCcmMxYWMzI3NjY3NiYnJgYGBwYGBwYmJyYHBgYXFhcWBgcGBicmJjU0JjY3NzY2NCMiBw4CBwYHBgYjIiY0JjQnJjc2ND4GNzcnJjc2NjIXFhYVFAYHBiIOAiciPgIB7AUPLR0HCQgRCgwLDhUTDxgR/pkNOhUiGQ4QIB0aHw4BAUMMBQUmDQgEAgcSDhIPH5kgAwQbChEJCQkOBAsKBg2sBB0JKgQOPBoiHCMvEB9WKgcW/mMHBAUhAQUNCAECBqZpIggECAUOHhkLMS4XFDMICAUDBA0MHRkVUQoNCQEBCw8wDxALCAcDEh0DBRUKCQgCBlcMDg8KBgIEAQMGQUwYF0kCAhoODwIDAgIDBQcLDgcIBQgUDgkCBAMCAQceDTMSBgwEBBIWFBAZBAsOCRELIgMvGTsbGgEC6zMaBBcPBwUJDg1uORgEAQYZJ/wBCAUMGRsNDhAKBQMCFw8MHwwIDwFDAwENEzwZGQ4MGi4WDQkLCAUcDgkMDCwCAhEXNTsPEwMCEikTCwMCAwcUFiQFEQodIwYnHwwfFSEVDRQQBVg1CBVkCB0GEkUg0gIHLR0GERcRAgYcCwEBAwMICgUcCQkOCwMHBwwDAhWZmRQaKgsFCQUdBwMeFAwNCAMREAkREyjDBAUWDQYFIwcHAgcKBQVsGyMODSIMCAEDBCYIBSoQHzAfPigrETsZCA0cGRITDhIZAwUQCgcGChkFJhcwGhtcoiUwGhUPDA8MCgkJMRQNBAcZJQAABABY/5wDjwMnAA4AywDhATwAACU2MzIWBwYGBwYGJicmJgM2MzYWFxYHBgYHBgcGFhcWFgcGFjc2FhcWBwYGBwYGBwYVFTc2NzY2FxYWBwYyNzY3NjY3NiMmBwYGJyY0MzI2Mj4CNzYWFxYWBwYVFAYjIxUUBwc3Nh8CFhcWFhUUBgYHBwYGIyIHBgYnJiYjIiY3NicmJjc0NiIGBhYWFxYGBwYGJyYnJicmJjc2JyYHBgYHBiMiJjc+Ajc3JyY2NTQHBiImJyY2Nzc1NDY3NiYjIgcGJicnNzY3NgEmJycXFgcGBw4CFBcXFjY3NjU0JgM2MzIWFxYGBwYWNzYyNCcmJjc2MzIWFxYWFxQXFgYHBgYjIiY1NCMiLwImBwYGJyYGIg4CIgcGJyYnJjc2Njc2NjU0Njc2FxYHBgYUMjc2Njc2JjI0NzY2AiAEBggsAgIEBQUaBgcGAq8WEQ4GCAMJCBAgLAgEAggPCgECChYSDQIEAwIVChgHAwUPDQ8MJQoIBwYEBBAOHRkWDBcMAwoMNwgFBQMPE1BSBRwUDgkKAQUFGCMrExMeIVw6Dg4NCQQJBAMLBhgGAxMZEg8mJg8ICQUEBQYLAQULYCcJBQgHAgoIEgUPAQEGCAEDAwIDjQgZJj0MDjwEASIfLS0BAQwfEwsdAgEYLiANBgQBCw0KECQPCQoVJUoBphYQDwcFAQMHAgQOBhQLMAwWEZkJBQYrBAQDBgMLFxkaDAkCBQcJDjgHCzIBBQUFDQYWCQoQBAUUCCY/LQwLCg0iEh0VEQkHFAUDBQMICBkIBwcPCQkHERIFBQgHIhMCBAUNBAIEwBMgBQZiCQkWBBQPXgHgAwEJJAcLCAMBAgMCBgcQFA0kDgUFCBIUBwcMAQIHIykgIQYGCwkHBgMfBwgICAsJFhkxAQQFAgUDEh0bEwUBAQMHCAYMDgkLCA4OHB4DAwIBDQ4UDxMhMEY1CBsNIAwPAQ4iGQoFBQYEIgwMrxgbBGAbFxcRDQIMIxYVMS0SDA4CA1sGDRorMgkEEhkaGx0dUwcTFA4cCAYRFhAZF0IKBwIGCAsRDAcRChX+ZgUCAgoKBQl1JRQPBAEIBQYIDmQ9JQI+DB4ICJoRDAQEBAcVEAgDBg4FCEQGCAgFEiAOFAkGBikTAwQWBgEDBQ0RChMIFiEcEAsEBiwWFAgHBhIFBAsVKA0NBwEGCQsPFidFLRwABAAk/6cDxAMeAMkA6ADwAR4AAAE2FxYHBzM2NzYWFxYVFAYHBiYPAxceAxcWFjMyFhcXFhYHBgYHBycmJyYHBgcUBwYWFxYUBwYnJicmNDc2NDQjIgcGIgYHBxcUBgcHJyY0JyY0NzY2NCYjIgcGIyIGBwYGBwYHBicmNTQ2NzY1ND4CNDc2NjU0NjU0NjMyFhUUFgYWNjc2Njc2Nz4CFxYHBhY3NhYVFAYHBiIHBgYXFgcGFhcWFhcWNzY3Njc2NjU0NjQ2NSYGBgcGBicmNTQ2NzY2JyYHNCMiBhUUBwYmJyYiBgYVFAcOAjEyNzY3PgI3NhY0JiIGBjI2AzYWFxYVFTM2NhcWFhUUBwYGJyYHBiMGBwYGBwYjIiY3NjY3Njc3Njc2JicmJgJdDxMTAgIQEBwSDAcJDwoLIBERAQETEgUgDg0UMAYBRBoeBgIGBzEpKSA+Ih8FAwECAwIDBAwWCw0QBQUBAQpHPQcXDw8BCw8NCQkGBQUDAwMDDR41HQcIBQc3DAkUGgcBFQohHQ8YBgUNDA8HBQ0LBwQnGRgIAQIJBQwKBBIDAgUSExIECQsYCQQCAQMLCgIKFTIGCAMXBgMIBx4LCAEOGAoPDwoHICgdBQED9gUGFQoHCA0SBAEKEwUKBQIWGhQGCAkOI1wsCAEDBB0lEFYNCT09LQ8NCQwMFxQrUikNMjQ2Gw0SBxMLEAwzFxkSHQsCAg4FCQECOBAXFTYjAQECBAcLCAkXBAUOAwQgHhkaAygLDBIkLQ0PAxoGCAUHBRcwLSkHBRAXFBlTBggjDxwFBCQNSHIOFw1HPRMGBRoXGQsJCwsKFA0UIxkeEgccNAcKDTsFBBQZCAECCCwOLAYEPjBEFBMVVRESOA0JFBMHCShbAxsLChArKRYNDwEFGC0iDgIDDhMMCwYLBAIKDxgbGBQBAxIICQMcDgYMCzwDAxcOBAUDAQkGCgIEBA8SFwsJBCRL7wwNBAMGBgIJDTIUEBoqDRkQFxwdCQkNFTWiCBYnRTECsQowGRILCQEGCQgQDw8NDQQKFAcDAQ0NCw0RKw8LFwQFBAYCAgUwCQsrAAAA) format('truetype');font-display:swap;}
 /* Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -154,46 +156,90 @@ button, .tile { touch-action: manipulation; }
 .screen { display: none; height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; }
 .screen.active { display: block; }
 
-/* 大厅：以牌面与留白为视觉中心。 */
+/* 大厅：主区居中，底栏按实际记录占用空间。 */
 .lobby-wrap {
+  position: relative;
   min-height: 100%;
-  max-width: 1000px;
-  margin: auto;
-  padding: 52px 32px 30px;
+  padding: 46px 40px 24px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  align-content: center;
+  grid-template-rows: 1fr auto;
+  box-shadow: inset 0 0 120px #001b1559;
+}
+.lobby-wrap::before {
+  content: "";
+  position: absolute; inset: 14px; pointer-events: none;
+  border: 1px solid #e7ce8838; border-radius: 8px;
+  --corner: linear-gradient(#dfbb70ab, #dfbb70ab);
+  background: var(--corner) left 5px top 5px, var(--corner) right 5px top 5px,
+    var(--corner) left 5px bottom 5px, var(--corner) right 5px bottom 5px,
+    var(--corner) left 5px top 5px, var(--corner) right 5px top 5px,
+    var(--corner) left 5px bottom 5px, var(--corner) right 5px bottom 5px;
+  background-repeat: no-repeat;
+  background-size: 23px 1px, 23px 1px, 23px 1px, 23px 1px, 1px 23px, 1px 23px, 1px 23px, 1px 23px;
+}
+.lobby-main {
+  display: grid; grid-template-columns: 1fr 1fr;
+  width: min(100%, 860px); place-self: center;
   align-items: center;
-  gap: 34px 60px;
+  gap: 9%; padding-block: 24px;
 }
-.lobby-hero { text-align: center; }
-.eyebrow { margin: 0 0 32px; font-size: 12px; letter-spacing: .4em; color: var(--gold); }
-.lobby-tiles { display: flex; justify-content: center; align-items: center; height: 144px; margin-bottom: 30px; }
-.display-tile {
-  width: 82px; height: 112px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: linear-gradient(115deg, #fffef5, #e8dfc7);
-  border: 1px solid #efe4c7; border-radius: 12px;
-  box-shadow: inset 2px 2px 2px #fff, inset -3px -3px 2px #d3c4a5, 0 6px 0 #b8b291, 0 10px 0 #225444, 0 16px 22px #031a1c80;
-  transform: rotate(-14deg) translate(6px, 5px);
+.lobby-hero { text-align: center; color: var(--gold-light); }
+#lobby-tiles {
+  --tw: 86px;
+  display: flex; justify-content: center; margin-bottom: 42px;
+  filter: drop-shadow(0 12px 12px #001d1973);
 }
-.display-tile i { font: 700 46px/1.2 "Songti SC", "SimSun", serif; font-style: normal; }
-.display-tile small { font-size: 11px; font-weight: 700; letter-spacing: 3px; }
-.display-tile.red { color: #aa3b30; }
-.display-tile.green { color: #226d4d; transform: translateY(-12px); z-index: 1; border-color: var(--gold); }
-.display-tile.blue { color: #2d527a; transform: rotate(14deg) translate(-6px, 5px); }
-.title { margin: 0; font: 600 clamp(32px, 4.5vw, 48px)/1.3 "Songti SC", "SimSun", serif; letter-spacing: .08em; }
-.title span { display: inline-block; vertical-align: middle; font: 600 11px/1.6 system-ui, sans-serif; letter-spacing: .15em; color: var(--gold); padding: 2px 7px; border: 1px solid #d6ba6a60; border-radius: 5px; }
-.subtitle { max-width: 340px; margin: 15px auto; color: var(--muted); font-size: 13px; line-height: 1.9; }
-.lobby-details { display: flex; justify-content: center; gap: 20px; color: #d7d6b9; font-size: 12px; }
-.lobby-details span + span { position: relative; }
-.lobby-details span + span::before { content: ""; position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #cfb97980; left: -12px; top: 8px; }
-.menu { padding: 25px; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(140deg, #214e3b90, #082f2890); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 18px 60px #001d2440, inset 0 1px 0 #fff1; }
-.menu-caption { margin: 0 0 5px; color: #d8dfc9; font-size: 12px; letter-spacing: .15em; text-align: center; }
-.menu .btn { min-height: 76px; }
-.menu .btn.ghost { min-height: 43px; font-size: 14px; }
-#btn-restore, #btn-reconnect { min-height: 44px; color: var(--gold-light); border-color: #eaca7685; overflow-wrap: anywhere; }
-.foot { grid-column: 1 / -1; max-width: 540px; justify-self: center; margin: 0; color: #97b6a6; font-size: 11px; line-height: 1.8; text-align: center; }
+#lobby-tiles .tile { background: linear-gradient(115deg, #fffef6, #f2e9d5); }
+#lobby-tiles .tile:first-child { transform: translate(5%, 4%) rotate(-15deg); }
+#lobby-tiles .tile:nth-child(2) { transform: translateY(-10%); z-index: 1; }
+#lobby-tiles .tile:last-child { transform: translate(-5%, 4%) rotate(15deg); }
+.title { margin: 0; font: 400 78px/1.15 MJTitle, KaiTi, serif; text-shadow: 0 4px 2px #04261dd6; }
+.menu { display: grid; gap: 18px; min-width: 0; }
+.lobby-wrap :is(button, label) svg {
+  width: 1.15em; height: 1.15em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+.lobby-field {
+  min-width: 0; min-height: 54px; padding: 0 16px; gap: 9px;
+  display: flex; align-items: center; white-space: nowrap;
+  color: #ded7af; font-size: 16px;
+  border: 1px solid #c2d1a666; border-radius: 10px;
+  background: #031f1b80; box-shadow: inset 0 2px 5px #001a1833;
+}
+.lobby-field:focus-within { border-color: var(--gold); box-shadow: 0 0 0 2px #e6c47740; }
+.lobby-field input {
+  min-width: 0; width: 100%; padding: 10px 0; border: 0; outline: none;
+  font-size: 17px; color: var(--ink); background: transparent;
+  -webkit-user-select: text; user-select: text;
+}
+#lobby-name { padding-left: 14px; margin-left: 5px; border-left: 1px solid #c2d1a642; padding-block: 0; }
+.lobby-field input::placeholder { color: #b3c8bb; opacity: 1; }
+.menu .btn {
+  min-height: 62px; flex-direction: row; gap: 9px; padding: 8px;
+  font-size: 21px; border-radius: 10px; white-space: nowrap;
+  box-shadow: inset 0 1px 0 #fff6, 0 3px 0 #a9843c, 0 7px 14px #001d2040;
+}
+.lobby-join { display: grid; grid-template-columns: minmax(0, 1fr) 45%; gap: 12px; }
+#btn-join {
+  color: #fff6db; background: linear-gradient(#318363, #20684f);
+  border-color: #9fcc9b99; box-shadow: inset 0 1px 0 #ffffff36, 0 3px 0 #104c37, 0 7px 14px #001d2040;
+}
+.lobby-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 10px; }
+.lobby-left, .lobby-right { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.lobby-right { justify-content: flex-end; }
+.lobby-footer button {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 6px;
+  color: #d2dfcb; font-size: 14px; border: none; background: none; overflow-wrap: anywhere;
+}
+.lobby-footer svg { color: var(--gold); }
+#btn-restore, #btn-reconnect { color: var(--gold-light); }
+.foot, #sound-status { grid-column: 1 / -1; margin: 0; text-align: center; color: #a4c0af; font-size: 11px; }
+#sound-status { color: var(--gold-light); font-size: 12px; }
+#sound-status:empty { display: none; }
+@media (hover: hover) {
+  .lobby-footer button:hover { color: var(--gold-light); text-decoration: underline; text-underline-offset: 4px; }
+  .menu .btn:hover { filter: brightness(1.08); }
+}
 
 /* 按钮与表单沿用同一组材质、边线及焦点。 */
 .btn {
@@ -508,18 +554,44 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   #my-hand > .playable:not(.selected):hover { transform: translateY(-3px); }
 }
 
-/* 单列大厅与窄面板；保留所有设置和连接入口。 */
+@media (max-width: 900px), (max-height: 500px) {
+  .lobby-wrap { padding: 28px 26px 15px; }
+  .lobby-wrap::before { inset: 8px; }
+  .lobby-main { width: min(100%, 690px); grid-template-columns: 1fr 1.15fr; gap: 6%; padding-block: 14px; }
+  #lobby-tiles { --tw: 63px; margin-bottom: 32px; }
+  .title { font-size: 60px; }
+  .menu { gap: 14px; }
+  .menu .btn { min-height: 54px; font-size: 18px; }
+  .lobby-field { min-height: 46px; padding-inline: 12px; }
+  .lobby-field input { font-size: 16px; }
+  .lobby-footer button { min-height: 40px; font-size: 13px; padding-inline: 4px; }
+  .lobby-left, .lobby-right { column-gap: 6px; }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  .lobby-wrap { padding-top: 20px; }
+  .lobby-main { padding-block: 8px; }
+}
+@media (max-width: 620px), (orientation: portrait) {
+  .lobby-main { width: min(100%, 380px); grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .lobby-wrap { padding-inline: 24px; }
+  .lobby-footer { column-gap: 4px; }
+  .lobby-left, .lobby-right { column-gap: 2px; }
+  .lobby-footer button { gap: 4px; padding-inline: 2px; }
+}
+@media (max-width: 369px), (max-height: 350px) {
+  .lobby-wrap { padding: 18px 16px 14px; }
+  .lobby-main { gap: 18px; }
+  #lobby-tiles { --tw: 48px; margin-bottom: 22px; }
+  .title { font-size: 48px; }
+  .lobby-field { padding-inline: 8px; gap: 5px; }
+  .menu, .lobby-join { gap: 10px; }
+  .menu .btn { gap: 5px; font-size: 17px; }
+  .lobby-footer button { font-size: 12px; }
+}
+@media (max-width: 620px) and (orientation: landscape) {
+  .lobby-main { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(280px, 55%); }
+}
 @media (max-width: 760px) {
-  .lobby-wrap { max-width: 450px; grid-template-columns: 1fr; gap: 26px; padding: 34px 24px 24px; }
-  .eyebrow { margin-bottom: 18px; }
-  .lobby-tiles { height: 104px; margin-bottom: 20px; }
-  .display-tile { width: 64px; height: 88px; border-radius: 9px; }
-  .display-tile i { font-size: 37px; }
-  .display-tile small { font-size: 9px; }
-  .subtitle { margin: 10px auto; }
-  .menu { padding: 19px; gap: 10px; border-radius: 20px; }
-  .menu .btn { min-height: 64px; }
-  .menu .btn.ghost { min-height: 40px; }
   .panel { margin: 14px 12px; padding: 20px; border-radius: 17px; }
   .panel h2 { font-size: 21px; }
 }
@@ -575,17 +647,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   #phrase-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   #phrase-options .btn { font-size: 12px; }
 }
-@media (orientation: landscape) and (max-height: 500px) {
-  .lobby-wrap { min-height: 100%; grid-template-columns: minmax(0, 1fr) minmax(230px, 310px); max-width: 850px; gap: 12px 30px; padding: 22px 28px; }
-  .lobby-tiles { height: 86px; margin-bottom: 15px; }
-  .display-tile { width: 57px; height: 76px; }
-  .display-tile i { font-size: 31px; }
-  .eyebrow { margin-bottom: 16px; }
-  .menu { padding: 15px; gap: 7px; }
-  .menu .btn { min-height: 52px; padding: 7px 12px; }
-  .menu .btn.ghost { min-height: 34px; }
-  .menu-caption { margin-bottom: 1px; }
-}
 @media (max-width: 360px) {
   .panel { padding: 16px; margin: 10px; }
   .form label { font-size: 12px; }
@@ -616,29 +677,78 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 <div id="app">
 
   <!-- 大厅 -->
+  <!-- Lucide icons (lucide-static v0.468.0)
+  ISC License
+
+  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+  Permission to use, copy, modify, and/or distribute this software for any
+  purpose with or without fee is hereby granted, provided that the above
+  copyright notice and this permission notice appear in all copies.
+
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+  -->
   <section id="screen-lobby" class="screen active">
     <div class="lobby-wrap">
-      <div class="lobby-hero">
-        <p class="eyebrow">瑞安 · 温州 · 十六张</p>
-        <div class="lobby-tiles" aria-hidden="true">
-          <span class="display-tile red"><i>九</i><small>萬</small></span>
-          <span class="display-tile green"><i>發</i><small>財神</small></span>
-          <span class="display-tile blue"><i>東</i><small>風</small></span>
+      <main class="lobby-main">
+        <div class="lobby-hero">
+          <div id="lobby-tiles" aria-hidden="true"></div>
+          <h1 class="title">瑞安麻将</h1>
         </div>
-        <h1 class="title">瑞安麻将 <span>P2P</span></h1>
-        <p class="subtitle">温州/瑞安规则 · 136 张 · 翻牌定财神 · 默认无吃</p>
-        <div class="lobby-details"><span>五搭一对</span><span>八对单吊</span><span>三财神</span></div>
-      </div>
-      <div class="menu">
-        <p class="menu-caption">选个方式，开一桌</p>
-        <button id="btn-restore" class="btn hidden">恢复上次牌局</button>
-        <button id="btn-reconnect" class="btn hidden">重连牌局</button>
-        <button id="btn-solo" class="btn primary">单机练习<small>1 人 + 3 AI，离线可玩</small></button>
-        <button id="btn-host" class="btn">P2P 建房<small>房主权威，空位 AI 补齐</small></button>
-        <button id="btn-join" class="btn">P2P 加入<small>粘贴邀请码或输入房间码</small></button>
-        <button id="btn-settings" class="btn ghost">规则设置</button>
-      </div>
-      <p class="foot">版本 r32（2026-12-14）· 联机建议房主与客人使用同一版本。联机数据走 WebRTC DataChannel，手动信令码无需信令服务器。</p>
+        <div class="menu">
+          <label class="lobby-field">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            昵称
+            <input id="lobby-name" type="text" maxlength="12" placeholder="玩家" autocomplete="off">
+          </label>
+          <button id="btn-host" class="btn primary">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
+            创建房间
+          </button>
+          <div class="lobby-join">
+            <label class="lobby-field">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
+              <input id="lobby-room" aria-label="房间码" type="text" inputmode="numeric" maxlength="6" placeholder="6 位房间码" autocomplete="off" enterkeyhint="go">
+            </label>
+            <button id="btn-join" class="btn primary">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+              加入房间
+            </button>
+          </div>
+        </div>
+      </main>
+      <footer class="lobby-footer">
+        <div class="lobby-left">
+          <button id="btn-solo">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2"/><rect width="16" height="12" x="4" y="8" rx="2"/></svg>
+            单机练习
+          </button>
+          <button id="btn-restore" class="hidden">恢复上次牌局</button>
+          <button id="btn-reconnect" class="hidden">重连牌局</button>
+        </div>
+        <div class="lobby-right">
+          <button id="btn-settings">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+            设置
+          </button>
+          <button id="btn-test-sound" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+            测试声音
+          </button>
+          <button id="btn-manual" aria-controls="join-manual" title="手动信令码（高级）">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+            手动信令码
+          </button>
+        </div>
+        <span id="sound-status" role="status"></span>
+        <p class="foot">版本 r33（2026-12-14）</p>
+      </footer>
     </div>
   </section>
 
@@ -672,10 +782,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <label class="check"><input id="set-bgm" type="checkbox" checked> 背景音乐</label>
         <label class="check"><input id="set-sfx" type="checkbox" checked> 音效</label>
         <label class="check"><input id="set-announce" type="checkbox" checked> 报牌语音</label>
-        <div class="row">
-          <button id="btn-test-sound" class="btn tiny" type="button">测试声音</button>
-          <span id="sound-status" class="status"></span>
-        </div>
       </div>
       <p class="note">客人以房主下发的桌规为准。音乐、音效和报牌语音仅在本机生效。</p>
       <h3>TURN 中继（可选）</h3>
@@ -750,7 +856,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <button class="seg-btn" data-mode="localtab">同设备双标签</button>
       </div>
 
-      <div id="join-manual" class="mode-box">
+      <div id="join-manual" class="mode-box hidden">
+        <button id="btn-manual-host" class="btn ghost">我是房主，生成邀请码</button>
         <p class="note">① 粘贴房主给的邀请码 → ② 生成应答码并发回房主 → ③ 房主粘贴后自动进入牌桌。</p>
         <textarea aria-label="房主的邀请码" id="join-invite" rows="4" placeholder="在此粘贴房主的邀请码"></textarea>
         <div class="row">
@@ -4426,14 +4533,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     };
   }
 
-  function myName() {
+  function savedName() {
     var n = '';
     try { n = window.localStorage.getItem(NAME_KEY) || ''; } catch (e) { n = ''; }
-    return n || '玩家';
+    return n;
   }
 
-  function saveName(n) {
-    try { window.localStorage.setItem(NAME_KEY, n); } catch (e) { /* ignore */ }
+  function myName() {
+    return ($('lobby-name').value || '').trim().slice(0, 12) || '玩家';
+  }
+
+  function saveName() {
+    try { window.localStorage.setItem(NAME_KEY, myName()); } catch (e) { /* ignore */ }
   }
 
   /* ---------- 运行时 ---------- */
@@ -5830,6 +5941,16 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   /* ---------- 客人加入页 ---------- */
 
+  function enterJoinScreen(connectionMode) {
+    closeSessions();
+    resetRuntime();
+    setJoinMode(connectionMode);
+    $('join-invite').value = '';
+    $('join-answer').value = '';
+    joinStatus('');
+    showScreen('join');
+  }
+
   function setJoinMode(m) {
     var btns = $('join-mode').querySelectorAll('.seg-btn');
     for (var i = 0; i < btns.length; i++) {
@@ -6006,8 +6127,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     settings.honorFirst = $('set-honor').checked;
     settings.threeJokersWin = $('set-threejokers').checked;
     settings.kongPayments = $('set-kong').checked;
-    var nm = ($('set-name').value || '').trim().slice(0, 12);
-    saveName(nm || '玩家');
+    $('lobby-name').value = $('set-name').value.trim().slice(0, 12);
+    saveName();
     saveSettings();
   }
 
@@ -6034,8 +6155,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       enableOnly = false;
       syncAudio();
     });
+    [8, 32, 9].forEach(function (type) { $('lobby-tiles').appendChild(tileEl(type)); });
+    $('lobby-name').value = savedName();
+    $('lobby-name').addEventListener('change', saveName);
     $('btn-solo').addEventListener('click', startSolo);
-    $('btn-host').addEventListener('click', function () { enterHostScreen(); });
+    $('btn-host').addEventListener('click', function () {
+      enterHostScreen();
+      setHostMode('peerjs');
+      hostCreatePeerRoom();
+    });
     $('btn-restore').addEventListener('click', function (event) {
       var saved = savedHost();
       if (saved) enterHostScreen(saved, event);
@@ -6044,8 +6172,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('btn-reconnect').addEventListener('click', function () {
       var last = guestRooms()[0];
       if (!last) { refreshLobby(); return; }
-      $('btn-join').click();
-      setJoinMode(last.mode);
+      enterJoinScreen(last.mode);
       if (last.mode === 'localtab') { $('join-local-room').value = last.code; joinLocalConnect(); }
       else if (last.mode === 'peerjs') { $('join-peer-room').value = last.code; joinPeerConnect(); }
       else joinStatus('手动重连需重新交换信令码，请粘贴房主新生成的邀请码');
@@ -6054,14 +6181,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if ($('screen-lobby').classList.contains('active')) refreshLobby();
     });
     $('btn-join').addEventListener('click', function () {
-      closeSessions();
-      resetRuntime();
-      setJoinMode('manual');
-      $('join-invite').value = '';
-      $('join-answer').value = '';
-      joinStatus('');
-      showScreen('join');
+      enterJoinScreen('peerjs');
+      $('join-peer-room').value = $('lobby-room').value;
+      joinPeerConnect();
     });
+    $('lobby-room').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.isComposing) $('btn-join').click();
+    });
+    $('btn-manual').addEventListener('click', function () { enterJoinScreen('manual'); });
+    $('btn-manual-host').addEventListener('click', function () { enterHostScreen(); });
     $('btn-settings').addEventListener('click', function () {
       fillSettingsForm();
       showScreen('settings');
