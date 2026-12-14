@@ -314,6 +314,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   --tw: min(72px, var(--h) * .109, (var(--usable-width) - 58px) / 17);
   --tw-s: min(32px, var(--h) * .054, var(--usable-width) * .028);
   --tw-xs: min(25px, var(--h) * .048, var(--usable-width) * .025);
+  --side-meld-bottom: calc(var(--h) * .69 - 4px);
   --back: min(28px, var(--h) * .035, var(--usable-width) * .022);
   --brush: MJBrush, MJXingkai, STKaiti, KaiTi, serif;
   position: fixed; inset: 0 auto auto 0; overflow: hidden;
@@ -415,15 +416,22 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .seat-melds:empty, .seat-discards:empty, #my-discards:empty, #me-melds:empty, #me-info:empty { display: none; }
 .seat-backs { min-width: 0; }
 .seat-backs .tile.back { --tile-width: var(--back); flex-shrink: 1; min-width: 0; }
-.side .seat-rack { top: 14%; height: 54%; flex-direction: column; }
-#seat-left .seat-rack { left: 18%; } #seat-right .seat-rack { right: 18%; }
-.side .seat-backs, .side .seat-melds, .side .meld { flex-direction: column; }
+.side .seat-rack { top: 14%; height: 55%; flex-direction: column; overflow: visible; }
+/* 左右副露贴弃牌池外侧对齐，增宽时向桌外侧展开，避免压到牌河。 */
+#seat-left .seat-rack { left: auto; right: calc(75% + 3px); }
+#seat-right .seat-rack { right: auto; left: calc(75% + 3px); }
+.side .seat-backs, .side .meld { flex-direction: column; }
+.side .seat-melds { flex-direction: row; align-items: flex-end; gap: 5px; }
+#seat-right .seat-melds { flex-direction: row-reverse; }
+.meld-col { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: none; }
 .side .seat-backs { min-height: var(--stack-min); }
+#seat-left .seat-backs { align-self: flex-end; }
+#seat-right .seat-backs { align-self: flex-start; }
 .side .seat-backs .back { width: calc(var(--back) * 1.65); height: var(--back); min-height: 5px; }
 /* 三家副露与各自弃牌池共用 --tw-s，同一视口下牌宽相同。 */
 #seat-top { --tw-s: min(42px, var(--usable-width) * .03625, (var(--h) * .20 / var(--rows, 2) - 4px) / 1.38); }
 .side { --tw-s: min(42px, var(--h) * .065, (var(--usable-width) * .17 / var(--rows, 2) - 4px) / 1.38); }
-#seat-top .seat-melds, .side .seat-melds { --tw-xs: var(--tw-s); }
+#seat-top .seat-melds, .side .seat-melds { --tw-xs: min(var(--tw-s), var(--meld-fit, var(--tw-s))); }
 .side .seat-discards .tile, .side .seat-melds .tile {
   margin: calc(var(--tile-width) * -.19) calc(var(--tile-width) * .19);
   transform: rotate(var(--seat-angle));
@@ -503,6 +511,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   background: linear-gradient(125deg, #fffef4, #f3e3ad);
   outline: 2px solid #ffce58; outline-offset: 0;
   box-shadow: 0 0 10px #ffc848c9, 0 6px 12px #001b19b8;
+}
+/* 对家第二行以后的新弃牌贴着罗盘上沿，放大时以底边为锚点向上展开，避免压到罗盘。 */
+#seat-top .seat-discards .tile.new:nth-child(n+7) {
+  transform: translateY(-2px) rotate(0deg) scale(1.75);
+  transform-origin: center bottom;
 }
 
 /* 本人手牌与动作：先保留触摸空间，再缩放牌宽。 */
@@ -835,9 +848,12 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   #hint { bottom: 20%; }
   #hint:not(:empty)::before, #hint:not(:empty)::after { width: 12px; }
 }
-/* 窄横屏左右家副露竖列受本家信息框与牌河宽度限制，取能放下的最大尺寸。 */
-@media (orientation: landscape) and (max-width: 600px) {
-  .side .seat-melds { --tw-xs: min(var(--tw-s), var(--h) * .0415); }
+/* 宽桌面左右副露可越过牌背竖列下延；窄屏仍收在信息框上方。 */
+@media (min-width: 800px), (orientation: portrait) and (min-height: 800px) {
+  #screen-table { --side-meld-bottom: calc(var(--h) * .80); }
+}
+@media (min-width: 650px), (orientation: portrait) and (min-height: 650px) {
+  .side .seat-melds.single { --side-meld-bottom: calc(var(--h) * .80); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -926,7 +942,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r41（2026-12-14）</p>
+        <p class="foot">版本 r42（2026-12-14）</p>
       </footer>
     </div>
   </section>
@@ -5173,9 +5189,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     parent.appendChild(controls);
   }
 
-  function renderMelds(container, q, side) {
+  function renderMelds(container, q, side, handCount) {
     container.textContent = '';
     var units = 0;
+    var entries = [];
     view.melds[q].forEach(function (md) {
       var group = el('div', 'meld');
       var concealed = md.kongType === 'an';
@@ -5187,16 +5204,58 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         var node = back ? backEl(size) : tileEl(t.type, size);
         units++;
         if (!concealed && md.from != null && md.from !== q && i === source) {
-          // 被索取的牌与其他牌同向，左下角绿色箭头指向来源座位在屏幕上的方位。
+          // 被索取的牌与其他牌同向，不加箭头标记（用户 2026-12-14 要求去掉）。
           node.classList.add('claimed');
           node.title += ' · 来自' + seatName(md.from);
-          node.appendChild(el('span', 'source-arrow',
-            ['↓', '→', '↑', '←'][(md.from - mySeat + 4) % 4]));
         }
         group.appendChild(node);
       });
-      container.appendChild(group);
+      entries.push({ node: group, tiles: md.tiles.length });
     });
+    var backN = handCount || 0;
+    if (side && q !== mySeat) {
+      // 左右家副露超过两组时分两列（每列至多三组），列高按可用竖直空间缩放。
+      var nCols = entries.length <= 2 ? 1 : (entries.length <= 6 ? 2 : Math.ceil(entries.length / 3));
+      var cols = [];
+      for (var c = 0; c < nCols; c++) cols.push({ nodes: [], tiles: 0 });
+      entries.forEach(function (entry) {
+        var best = -1;
+        for (var i = 0; i < cols.length; i++) {
+          if (cols[i].nodes.length >= 3) continue;
+          if (best < 0 || cols[i].tiles < cols[best].tiles) best = i;
+        }
+        if (best < 0) { best = cols.length; cols.push({ nodes: [], tiles: 0 }); }
+        cols[best].nodes.push(entry.node);
+        cols[best].tiles += entry.tiles;
+      });
+      var parts = [];
+      cols.forEach(function (col) {
+        if (!col.tiles) return;
+        var groups = col.nodes.length;
+        var gap = col.tiles + 4 * groups - 5;
+        parts.push('((var(--side-meld-bottom) - var(--h) * .14 - ' +
+          (backN * 6 + 9 + gap) + 'px) / ' + col.tiles + ')');
+        var box = el('div', 'meld-col');
+        col.nodes.forEach(function (node) { box.appendChild(node); });
+        container.appendChild(box);
+      });
+      if (parts.length) {
+        container.className = 'seat-melds ' + (cols.length === 1 ? 'single' : 'multi');
+        container.setAttribute('style', '--meld-fit: min(' + parts.join(', ') + ');');
+      }
+      return units;
+    }
+    entries.forEach(function (entry) { container.appendChild(entry.node); });
+    if (!side && q !== mySeat && entries.length) {
+      // 对家横排副露按牌背与座位牌可用宽度等比缩小，最多 5 组 20 张也不溢出。
+      var total = 0;
+      entries.forEach(function (entry) { total += entry.tiles; });
+      var gapX = total + 4 * entries.length - 5;
+      var backW = backN > 0 ? backN - 1 : 0;
+      // 牌背可压缩，每张至少预留 6px 与 1px 间隔，其余宽度全给副露。
+      container.setAttribute('style', '--meld-fit: calc((var(--usable-width) * .4 - ' +
+        (8 + 5 + backW + backN * 6 + gapX) + 'px) / ' + total + ');');
+    }
     return units;
   }
 
@@ -5219,7 +5278,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     rack.appendChild(backs);
 
     var melds = el('div', 'seat-melds');
-    renderMelds(melds, q, side);
+    renderMelds(melds, q, side, view.handCounts[q]);
     rack.appendChild(melds);
 
     var disc = el('div', 'seat-discards');
