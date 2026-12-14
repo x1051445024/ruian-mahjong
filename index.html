@@ -381,8 +381,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #seat-left .seat-head, #seat-right .seat-head { top: 36%; }
 #seat-left .seat-head { left: 1%; }
 #seat-right .seat-head { right: 1%; }
-#bottom { --me-width: 106px; }
-#me-info { left: 12px; bottom: 12px; z-index: 6; width: var(--me-width);
+#bottom {
+  --me-width: 106px; --me-height: 32px; --hand-bottom: 12px; --hand-gap: 6px;
+  --hand-tw: min(72px, var(--h) * .109);
+  --me-gap: max(var(--hand-gap), calc(var(--hand-tw) * .27 + 2px));
+}
+/* 信息框移到手牌左上方，底边随手牌高度与抬牌间距变化；听牌条显示与否都不改变它的位置。 */
+#me-info { left: 12px; bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap));
+  z-index: 6; width: var(--me-width);
   gap: 0 1px; padding: 2px 1px; font-size: 11px; line-height: 13px; }
 #me-info .avatar { width: 20px; height: 26px; margin-right: 1px; font-size: 17px; }
 #me-info .badge { font-size: 10px; padding: 0 1px; }
@@ -487,8 +493,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #my-hand {
   --tw: min(72px, var(--h) * .109);
   --draw-gap: 6px;
-  position: absolute; inset: auto 0 12px; display: flex; align-items: flex-end; justify-content: center; gap: 1px; pointer-events: auto;
-  padding-left: calc(var(--me-width) + 12px + 6px); box-sizing: border-box;
+  position: absolute; inset: auto 0 var(--hand-bottom); display: flex; align-items: flex-end; justify-content: center; gap: 1px; pointer-events: auto;
+  padding: 0 4px; box-sizing: border-box;
 }
 #my-hand > .tile { touch-action: none; }
 #my-hand .dragging { transition: none; z-index: 3; }
@@ -496,8 +502,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #hint { position: absolute; bottom: 21%; left: 50%; transform: translateX(-50%); color: #dbf2dfb8; font-size: 12px; white-space: nowrap; }
 #hint:not(:empty)::before, #hint:not(:empty)::after { content: ''; display: inline-block; width: 30px; height: 1px; background: #dcffda66; vertical-align: middle; margin: 0 7px; }
 #bottom:has(#tenpai-bar:not(.hidden)) { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
-  gap: 4px; padding-bottom: max(var(--h) * .2, 16px + var(--h) * .151); }
-#bottom:has(#tenpai-bar:not(.hidden)) #me-info { position: absolute; left: 12px; bottom: 12px; }
+  gap: 4px; padding-bottom: calc(var(--hand-bottom) + var(--hand-tw) * 1.38 + var(--me-gap) + var(--me-height) + 4px); }
 #tenpai-bar { position: relative; left: 1%; display: flex; align-items: center; gap: 8px; padding: 3px 8px;
   max-width: 64%; border-radius: 6px; background: #002822f5; white-space: nowrap; }
 #actions:not(:empty) ~ #tenpai-bar { max-width: 49%; }
@@ -901,7 +906,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r37（2026-12-14）</p>
+        <p class="foot">版本 r38（2026-12-14）</p>
       </footer>
     </div>
   </section>
@@ -5309,9 +5314,19 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var style = window.getComputedStyle(box);
     var contentWidth = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     var outerGaps = groups ? handCount : Math.max(0, handCount - 1);
-    var fixedWidth = outerGaps + meldGaps + Math.max(0, groups - 1) * 7 + (groups ? 7 : 0);
+    var drawGap = 0;
+    var handTiles = box.children;
+    for (var j = 0; j < handTiles.length; j++) {
+      if (handTiles[j].classList && handTiles[j].classList.contains('new')) {
+        drawGap = parseFloat(style.getPropertyValue('--draw-gap')) || 0;
+        break;
+      }
+    }
+    var fixedWidth = outerGaps + meldGaps + Math.max(0, groups - 1) * 7 + (groups ? 7 : 0) + drawGap;
     var tileWidth = Math.min(72, table.clientHeight * .109, (contentWidth - fixedWidth) / units);
-    box.style.setProperty('--tw', Math.max(1, tileWidth) + 'px');
+    tileWidth = Math.max(1, tileWidth) + 'px';
+    box.style.setProperty('--tw', tileWidth);
+    $('bottom').style.setProperty('--hand-tw', tileWidth);
   }
 
   function clearTenpai() {
@@ -5994,6 +6009,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (n) { n.textContent = ''; n.className = n.className.replace(/\s*turn/g, ''); }
     }
     $('my-hand').appendChild(melds);
+    if ($('bottom').style && $('bottom').style.removeProperty) $('bottom').style.removeProperty('--hand-tw');
     clearTimeout(flashTimer);
     $('hint').textContent = '';
     $('table-meta').textContent = '';
