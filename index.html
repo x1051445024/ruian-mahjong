@@ -237,7 +237,7 @@ img.avatar { object-fit: cover; }
   color: #d2dfcb; font-size: 14px; border: none; background: none; overflow-wrap: anywhere;
 }
 .lobby-footer svg { color: var(--gold); }
-#btn-restore, #btn-reconnect { color: var(--gold-light); }
+#btn-restore, #btn-reconnect, #btn-solo.saved { color: var(--gold-light); }
 .foot, #sound-status { grid-column: 1 / -1; margin: 0; text-align: center; color: #a4c0af; font-size: 11px; }
 #sound-status { color: var(--gold-light); font-size: 12px; }
 #sound-status:empty { display: none; }
@@ -355,7 +355,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 #wild-box { position: absolute; top: calc(3% + 36px); right: 3%; --tw-s: min(57px, var(--h) * .1); }
 #indicator { display: block; filter: drop-shadow(0 2px 6px #002b26); }
 #btn-mute[aria-pressed=true] { border-color: var(--gold); color: var(--gold-light); }
-#btn-record { width: 88px; padding-inline: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; touch-action: none; -webkit-touch-callout: none; }
+#btn-record { width: 88px; padding-inline: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#voice-status {
+  position: absolute; z-index: 25; pointer-events: none; top: 39%; left: 50%; transform: translate(-50%, -50%);
+  width: max-content; max-width: 65%; padding: 10px 16px; text-align: center;
+  border: 1px solid #dfbd78; border-radius: 12px; background: #073830f5; color: #fff2ce;
+  font: 600 clamp(13px, var(--h) * .035, 18px)/1.5 sans-serif; font-variant-numeric: tabular-nums;
+}
 #topbar #btn-record.recording { color: #fff6e3; background: #923e34; border-color: #ecb48b; }
 #btn-play-message { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); z-index: 13; color: var(--gold-light); }
 #phrase-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -703,11 +709,24 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
 }
 #modal-history[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-#modal-history::backdrop, #modal-leave::backdrop { background: #001a19cf; backdrop-filter: blur(5px); }
-#modal-leave { width: min(360px, 94vw); max-height: 94vh; }
-#modal-leave p, #room-paused p { color: var(--muted); line-height: 1.7; }
+#modal-history::backdrop, #modal-leave::backdrop, #modal-solo::backdrop { background: #001a19cf; backdrop-filter: blur(5px); }
+#modal-leave, #modal-solo { width: min(360px, 94vw); max-height: 94vh; }
+#modal-solo { padding: 20px; }
+#modal-solo h2 { margin-bottom: 8px; }
+#solo-score { margin: 0; font-size: 17px; font-weight: 600; }
+#solo-note { margin: 6px 0 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.solo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#btn-solo-end { color: var(--danger); }
+#modal-leave p { color: var(--muted); line-height: 1.7; }
 #btn-dissolve { color: var(--danger); width: 100%; margin-top: 12px; }
-#room-paused { z-index: 38; }
+#room-paused { z-index: 38; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#room-paused .wait-strip {
+  display: flex; align-items: center; gap: 12px; max-width: 96%; padding: 12px 16px;
+  color: #fff6dd; background: linear-gradient(155deg,#155547,#092e27); border: 1px solid #e6c477;
+  box-shadow: 0 4px 16px #001d1a55; border-radius: 14px;
+}
+#room-paused strong { font-size: clamp(15px, var(--h) * .04, 20px); color: var(--gold-light); }
+#room-paused button { flex: none; min-height: 36px; }
 .history-head {
   display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 20px;
   background: #082b2459; border-bottom: 1px solid var(--line);
@@ -755,7 +774,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .history-table td:nth-child(n+3) { font-weight: 600; }
 .history-table small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
 @media (orientation: portrait) {
-  #modal-leave.from-table {
+  #modal-leave.from-table, #modal-solo.from-table {
     inset: 50% auto auto 50%; margin: 0; transform: translate(-50%, -50%) rotate(90deg);
     width: min(360px, 94vh); max-height: 94vw;
   }
@@ -963,10 +982,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 }
 .jade #btn-record::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='11' y='2' width='18' height='24' rx='9' fill='white'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' stroke-linecap='round' d='M6 17a14 14 0 0 0 28 0M20 31v6m-7 0h14'/%3E%3C/svg%3E"); }
 .jade #topbar .voice-tools #btn-record.recording {
-  border-radius: 30px; aspect-ratio: auto; width: auto; min-height: 38px;
-  font-size: 13px; padding: 7px 12px; background: #9c3e24;
+  background: #a33d25; border-color: #ffdf95; box-shadow: 0 0 0 4px #ffdb8640;
 }
-.jade #btn-record.recording::after { display: none; }
 .jade #table .seat-head:not(.held),.jade #me-info {
   --avatar: clamp(25px, var(--unit) * 48, 74px);
   display: flex; align-items: center; flex-direction: column; gap: 1px;
@@ -1100,17 +1117,17 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .jade #seat-left .seat-discards { right: 57.8%; }
 .jade #seat-right .seat-discards { left: 57.8%; }
 .jade #table .seat-discards .tile.new,.jade #table #my-discards .tile.new { outline: 1px solid #f5d675; }
+/* 放大牌常驻在牌河外，直到下一次出牌或索牌成功。 */
 .jade #table #last-tile {
-  --tw-s: calc(var(--unit)*48); left: 50%; top: 67%; transform: translate(-50%,-50%); z-index: 6;
+  --tw-s: calc(var(--unit)*48); left: 27%; top: 67%; transform: translate(-50%,-50%); z-index: 6;
 }
-.jade #table #last-tile[data-side=left] { left: 26.5%; top: 47%; transform: translate(-50%,-50%) rotate(90deg); }
-.jade #table #last-tile[data-side=right] { left: 73.5%; top: 47%; transform: translate(-50%,-50%) rotate(-90deg); }
-.jade #table #last-tile[data-side=top] { top: 29%; transform: translate(-50%,-50%) rotate(180deg); }
-.jade #last-tile .tile { animation: jade-drop .92s both; }
+.jade #table #last-tile[data-side=left] { left: 14%; top: 49%; transform: translate(-50%,-50%) rotate(90deg); }
+.jade #table #last-tile[data-side=right] { left: 86%; top: 53%; transform: translate(-50%,-50%) rotate(-90deg); }
+.jade #table #last-tile[data-side=top] { top: 25%; transform: translate(-50%,-50%) rotate(180deg); }
+.jade #last-tile .tile { animation: jade-drop .12s ease-out; }
 @keyframes jade-drop {
-  0% { transform: scale(1.2); opacity: 0; }
-  12%,70% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(.58); opacity: 0; }
+  from { transform: scale(1.1); }
+  to { transform: scale(1); }
 }
 
 .jade #bottom { --hand-bottom: 5%; }
@@ -1186,6 +1203,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .jade #table #actions {
   display: flex; align-items: center; gap: calc(22 * var(--unit)); bottom: 20%; right: 14%; z-index: 9;
 }
+.jade #last-tile[data-side=right]:not(:empty) ~ #bottom #actions { right: 19%; }
 .jade #actions:has(.pass:not(:first-child)) .pass { margin-left: calc(90 * var(--unit)); }
 .jade #table #actions:empty { display: none; }
 .jade #table #actions .act { position: relative; inset: auto; width: calc(96 * var(--unit)); min-width: 58px; height: max(64px,calc(85 * var(--unit))); font-size: calc(91 * var(--unit)); }
@@ -1231,7 +1249,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .jade .settle-grid:has(.winner) ~ .settle-hand { display: none; }
 .jade #settle-actions #btn-next-hand { background: linear-gradient(#ffb536,#f5500b 60%,#ae1302); color: white; border: 1px solid #ffcc54; }
 @media (prefers-reduced-motion: reduce) {
-  .jade #last-tile { display: none; }
+  .jade #last-tile .tile { animation: none; }
 }
 
 </style>
@@ -1297,14 +1315,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <div class="lobby-left">
           <button id="btn-solo">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8V4H8M2 14h2M20 14h2M15 13v2M9 13v2"/><rect width="16" height="12" x="4" y="8" rx="2"/></svg>
-            单机练习
+            <span id="solo-label">单机练习</span>
           </button>
           <button id="btn-history" aria-haspopup="dialog" aria-controls="modal-history">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.74 3.03L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
             战绩
           </button>
           <button id="btn-restore" class="hidden">恢复上次牌局</button>
-          <button id="btn-reconnect" class="hidden">重连牌局</button>
+          <button id="btn-reconnect" class="hidden">返回原桌</button>
         </div>
         <div class="lobby-right">
           <button id="btn-settings">
@@ -1321,7 +1339,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r56（2026-12-15）</p>
+        <p class="foot">版本 r60（2026-12-16）</p>
       </footer>
     </div>
   </section>
@@ -1338,7 +1356,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <label>索牌倒计时（秒）
           <input id="set-claimsec" type="number" min="3" max="30" step="1" value="8">
         </label>
-        <label>大局盘数（打完显示总分）
+        <label>联机大局盘数（单机不限）
           <select id="set-matchhands">
             <option value="4">4 盘</option>
             <option value="8" selected>8 盘</option>
@@ -1503,6 +1521,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       <div id="turn-box" aria-live="polite"><span id="turn-text">—</span></div>
       <div id="held-wait" aria-live="polite"></div>
       <button id="btn-play-message" class="btn tiny hidden">点击播放语音</button>
+      <div id="voice-status" role="status" class="hidden"></div>
       <div id="log"></div>
 
       <div id="bottom">
@@ -1559,10 +1578,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       </div>
     </div>
     <div id="room-paused" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-      <div class="modal-card small">
-        <h2 id="pause-title">房主暂离</h2>
-        <p>牌局已暂停，房主回来后自动继续。也可以先回大厅，稍后重连。</p>
-        <button id="btn-wait-leave" class="btn ghost">返回大厅</button>
+      <div class="wait-strip">
+        <strong id="pause-title" role="status">房主离线</strong>
+        <button id="btn-wait-leave" class="btn tiny ghost">返回大厅</button>
       </div>
     </div>
   </section>
@@ -1581,9 +1599,21 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     </div>
   </dialog>
 
+  <dialog id="modal-solo" class="modal-card small from-table" aria-labelledby="solo-title">
+    <h2 id="solo-title">单机练习</h2>
+    <p id="solo-score"></p>
+    <p id="solo-note">牌局和积分保存在本机，随时可以继续。</p>
+    <div class="solo-actions">
+      <button id="btn-solo-back" class="btn ghost" autofocus>继续练习</button>
+      <button id="btn-solo-save" class="btn primary">保存回大厅</button>
+      <button id="btn-solo-settle" class="btn ghost">结算积分</button>
+      <button id="btn-solo-end" class="btn ghost">解散单机</button>
+    </div>
+  </dialog>
+
   <dialog id="modal-leave" class="modal-card small" aria-labelledby="leave-title">
     <h2 id="leave-title">要离开房间吗？</h2>
-    <p>暂离会暂停牌局，牌友可以留桌等待。关页后，请在 24 小时内用原浏览器恢复，牌友再重连。</p>
+    <p>暂离会暂停牌局，牌友可以留桌等待。关页后，请在 24 小时内用原浏览器恢复。</p>
     <div class="row">
       <button id="btn-leave-cancel" class="btn ghost" autofocus>取消</button>
       <button id="btn-pause" class="btn primary">暂离并保留</button>
@@ -1719,29 +1749,29 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   /* counts 为自然牌计数（财神已剔除），wilds 为可用财神数，need 为还需的面子数 */
-  function solveMelds(counts, wilds, need) {
+  function solveMelds(counts, wilds, need, pungsOnly) {
     if (need === 0) return (sumCounts(counts) === 0 && wilds === 0) ? [] : null;
     var i = firstIndex(counts);
     if (i < 0) return wilds === need * 3 ? wildMelds(need) : null;
     var c, r;
     if (counts[i] >= 3) {
       c = counts.slice(); c[i] -= 3;
-      r = solveMelds(c, wilds, need - 1);
+      r = solveMelds(c, wilds, need - 1, pungsOnly);
       if (r) return [{ type: 'pung', tiles: [i, i, i], wilds: 0 }].concat(r);
     }
     if (counts[i] >= 2 && wilds >= 1) {
       c = counts.slice(); c[i] -= 2;
-      r = solveMelds(c, wilds - 1, need - 1);
+      r = solveMelds(c, wilds - 1, need - 1, pungsOnly);
       if (r) return [{ type: 'pung', tiles: [i, i], wilds: 1 }].concat(r);
     }
     if (counts[i] >= 1 && wilds >= 2) {
       c = counts.slice(); c[i] -= 1;
-      r = solveMelds(c, wilds - 2, need - 1);
+      r = solveMelds(c, wilds - 2, need - 1, pungsOnly);
       if (r) return [{ type: 'pung', tiles: [i], wilds: 2 }].concat(r);
     }
     /* 最小自然牌可能位于顺子的中间/末端：例如 财神+8+9。
      * 枚举所有包含 i 的同花色顺子，并允许保留自然牌给后续面子。 */
-    if (i < HONOR_START) {
+    if (!pungsOnly && i < HONOR_START) {
       var suitStart = Math.floor(i / 9) * 9;
       for (var start = Math.max(suitStart, i - 2); start <= Math.min(i, suitStart + 6); start++) {
         for (var mask = 0; mask < 8; mask++) {
@@ -1767,7 +1797,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   /* 将牌候选：counts 里 >=2 的牌型为硬将（含归位到 H 的财神对）；
    * hardPairOnly=false 时才允许「自然+财神」「双财神」的软将 */
-  function solveStandardOpt(counts, wilds, meldsNeeded, hardPairOnly) {
+  function solveStandardOpt(counts, wilds, meldsNeeded, hardPairOnly, pungsOnly) {
     var opts = [];
     var i, j, k, c, rest;
     for (i = 0; i < NUM_TYPES; i++) {
@@ -1785,7 +1815,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var o = opts[k];
       c = counts.slice();
       for (j = 0; j < o.tiles.length; j++) c[o.tiles[j]] -= 1;
-      rest = solveMelds(c, wilds - o.wilds, meldsNeeded);
+      rest = solveMelds(c, wilds - o.wilds, meldsNeeded, pungsOnly);
       if (rest) return { groups: [o].concat(rest), pairHard: o.hard };
     }
     return null;
@@ -1793,22 +1823,22 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   /* 五搭一对：优先全硬分解（财神全部归位到 H）；
    * 否则软分解，先找硬将（pairUsesJoker=false），再找软将 */
-  function solveStandard(nat, wildCount, H, meldsNeeded) {
+  function solveStandard(nat, wildCount, H, meldsNeeded, pungsOnly) {
     var c, r, k;
     c = nat.slice();
     if (wildCount) c[H] += wildCount;
-    r = solveStandardOpt(c, 0, meldsNeeded, true);
+    r = solveStandardOpt(c, 0, meldsNeeded, true, pungsOnly);
     if (r) return { groups: r.groups, soft: false, pairUsesJoker: false };
     for (k = wildCount - 1; k >= 0; k--) {
       c = nat.slice();
       c[H] += k;
-      r = solveStandardOpt(c, wildCount - k, meldsNeeded, true);
+      r = solveStandardOpt(c, wildCount - k, meldsNeeded, true, pungsOnly);
       if (r) return { groups: r.groups, soft: true, pairUsesJoker: false };
     }
     for (k = wildCount - 1; k >= 0; k--) {
       c = nat.slice();
       c[H] += k;
-      r = solveStandardOpt(c, wildCount - k, meldsNeeded, false);
+      r = solveStandardOpt(c, wildCount - k, meldsNeeded, false, pungsOnly);
       if (r) return { groups: r.groups, soft: true, pairUsesJoker: true };
     }
     return null;
@@ -1880,20 +1910,32 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (ep) cands.push({ kind: 'eightPairs', soft: ep.soft, pairUsesJoker: true, groups: ep.groups });
     }
     var std = solveStandard(nat, wildCount, H, meldsNeeded);
-    if (std) cands.push({ kind: 'standard', soft: std.soft, pairUsesJoker: std.pairUsesJoker, groups: std.groups });
+    if (std) {
+      var allPungs = null;
+      if (ctx.selfDraw && (melds || []).every(function (m) { return m.kind === 'pung' || m.kind === 'kong'; })) {
+        // 第一种拆法可能含顺子；改选将牌或财神用途后仍可能全是刻子。
+        allPungs = std.groups.some(function (g) { return g.type === 'chow'; })
+          ? solveStandard(nat, wildCount, H, meldsNeeded, true) : std;
+      }
+      var shape = allPungs || std;
+      cands.push({ kind: allPungs ? 'allPungs' : 'standard', soft: shape.soft,
+        pairUsesJoker: shape.pairUsesJoker, groups: shape.groups });
+    }
 
     var best = null;
     for (var i = 0; i < cands.length; i++) {
       var cand = cands[i];
       if (ctx.jokerPairSelfDrawOnly && cand.pairUsesJoker && !ctx.selfDraw) continue;
       var mult = 1;
-      if (ctx.selfDrawOnly && ctx.selfDraw) {
-        // 瑞安口径：自摸×2（有无财神一样，八对不分硬软）；三财神就是天胡×6，天胡/杠上开花×6。
-        mult = 2;
+      if (ctx.robbedKong) {
+        mult = 3;
+      } else if (ctx.selfDrawOnly && ctx.selfDraw) {
+        mult = cand.kind === 'allPungs' ? 4 : 2;
         if (cand.kind === 'threeJokers' || ctx.tianhu || ctx.kongDraw) mult = 6;
       } else {
-        if (!cand.soft || ctx.selfDraw || ctx.robbedKong) mult = 2;
-        if (cand.kind === 'threeJokers' || (cand.kind === 'eightPairs' && !cand.soft) || ctx.tianhu || ctx.dihu) mult = 4;
+        if (!cand.soft || ctx.selfDraw) mult = 2;
+        if (cand.kind === 'allPungs' || cand.kind === 'threeJokers' ||
+            (cand.kind === 'eightPairs' && !cand.soft) || ctx.tianhu || ctx.dihu) mult = 4;
       }
       cand.multiplier = mult;
       if (!best || cand.multiplier > best.multiplier) best = cand;
@@ -2380,6 +2422,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       state.firstTurn = false;
       state.melds[p].push({ kind: 'kong', kongType: 'an', from: p, tiles: used });
       payKong(state, p, 'an', -1);
+      state.lastDiscard = null;
       state.mustDraw = true;
       state.kongDrawPending = true;
       state.lastDraw = null;
@@ -2388,6 +2431,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (kind === 'added') {
       if (opt.added.indexOf(tileType) < 0) throw new Error('非法补杠：' + typeName(tileType));
       state.firstTurn = false;
+      state.lastDiscard = null;
       state.lastDraw = null;
       state.pendingKong = { p: p, tileType: tileType };
       state.claimMode = 'rob';
@@ -2405,14 +2449,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   /* ---------- 摸牌 / 胡牌 / 结算 ---------- */
 
   function rotateAfterHand(state, winner) {
-    var keep = winner == null || winner === state.dealer;
-    if (keep) {
-      if (state.streak >= 4) { state.dealer = (state.dealer + 1) % 4; state.streak = 0; }
-      else state.streak += 1;
-    } else {
+    if (winner != null) {
+      state.streak = winner === state.dealer ? state.streak + 1 : 0;
+      state.dealer = winner;
+    } else if (state.streak >= 4) {
       state.dealer = (state.dealer + 1) % 4;
       state.streak = 0;
-    }
+    } else state.streak += 1;
   }
 
   function handPayments(state, payments) {
@@ -3359,6 +3402,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
             clearTimeout(self._connectTimer); self._connectTimer = null;
             if (!settled) { settled = true; resolve(self.peerId()); }
           } else {
+            // 信令恢复也会再次触发 open，不能覆盖仍在使用的牌局和语音通道。
+            if (self.conn) return;
             var conn;
             try { conn = peer.connect(self.peerId(), { reliable: true }); }
             catch (err) { self._closed('PeerJS 连接失败：' + err.message); return; }
@@ -3782,9 +3827,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (this.closed || transport.isClosed) { transport.close(); return -1; }
     var self = this, seat = null;
     this.connecting.add(transport);
-    function reject(reason) {
+    function reject(reason, stopRetry) {
       self.connecting.delete(transport);
-      sendMedia(transport, { type: 'bye', reason: reason });
+      sendMedia(transport, { type: 'bye', reason: reason, stopRetry: !!stopRetry });
       setTimeout(function () { transport.close(); }, 800);
     }
     transport.onClose(function (reason) {
@@ -3799,7 +3844,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       }
       // 只有通过 hello 后才能分配座位、接收手牌或提交动作。
       if (!self.connecting.has(transport) || msg.type !== 'hello' || typeof msg.name !== 'string') return;
-      if (msg.v !== NET_VERSION) return reject('版本不一致：请刷新页面到最新版后重新连接');
+      if (msg.v !== NET_VERSION) return reject('版本不一致：请刷新页面到最新版后重新连接', true);
       /* 令牌优先匹配原座：座位留桌时直接恢复；座位仍显示在线但旧通道已半开
        * （如客人切换网络后重连、房主尚未察觉断线）时凭令牌接管原座并关掉旧通道，
        * 避免客人被分到空位、原座变成无人能回的留桌座卡住牌局。 */
@@ -3807,6 +3852,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         return (s.kind === 'held' || (s.kind === 'human' && s.remote)) &&
           !!s.seatToken && typeof msg.seatToken === 'string' && s.seatToken === msg.seatToken;
       });
+      // 自动重连不能在同号新房或原座已释放时占用别的座位。
+      if (msg.resumeOnly && held < 0) return reject('原座位已不在此房间，请联系房主', true);
       var p = held >= 0 ? held : self._freeSeat();
       if (p < 0) return reject('房间已满，留桌座位需原令牌重连');
       var old = self.seats[p];
@@ -3818,7 +3865,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         avatar: held >= 0 ? old.avatar : avatarData(msg.avatar),
         seatToken: held >= 0 ? old.seatToken : newSeatToken(), transport: transport, remote: true, actionId: 0
       };
-      if (oldTransport) { try { oldTransport.close(); } catch (e) { /* 旧通道关闭失败不影响接管 */ } }
+      if (oldTransport) {
+        sendMedia(oldTransport, { type: 'bye', stopRetry: true, reason: '已在其他页面回到原座位' });
+        try { oldTransport.close(); } catch (e) { /* 旧通道关闭失败不影响接管 */ }
+      }
       self._onMessage(p, msg);
     });
     // 同步内存传输可立即返回座号，异步传输以 welcome 为准。
@@ -4251,7 +4301,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var st = this.seats[p];
       if (st && st.remote && st.transport) {
         sendMedia(st.transport, { type: 'bye', ended: !keepRoom,
-          reason: keepRoom ? '房主暂离，等房主恢复房间后可重连' : '房主已解散房间' });
+          reason: keepRoom ? '房主离线' : '房主已解散房间' });
         st.transport.close();
       }
     }
@@ -4278,7 +4328,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }
     return r.type === 'win' && validSeat(r.winner) && (r.from === null || validSeat(r.from)) &&
       typeof r.selfDraw === 'boolean' && text(r.kind) && finite(r.amount) &&
-      [1, 2, 4, 6].indexOf(r.multiplier) >= 0 && four(r.payments, finite) &&
+      ([1, 2, 4, 6].indexOf(r.multiplier) >= 0 ||
+        (r.multiplier === 3 && r.robbedKong === true && !r.selfDraw && r.amount === 3 && validSeat(r.from))) &&
+      four(r.payments, finite) &&
       arrayOf(r.winningCounts, count, 34) && r.winningCounts.length === 34 &&
       arrayOf(r.breakdown, text, 32) && (r.winningTileType == null || validType(r.winningTileType));
   }
@@ -4356,7 +4408,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var tries = 0;
       function sayHello() {
         if (self.closed || self.seat != null) return;
-        self.transport.send({ type: 'hello', v: NET_VERSION, name: self.name, avatar: avatarData(opts.avatar), seatToken: self.seatToken });
+        self.transport.send({ type: 'hello', v: NET_VERSION, name: self.name, avatar: avatarData(opts.avatar),
+          seatToken: self.seatToken, resumeOnly: !!opts.resumeOnly });
         tries++;
         if (self.closed || self.seat != null) return;
         if (tries < 6) self._helloTimer = setTimeout(sayHello, 2500);
@@ -4445,9 +4498,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         break;
       case 'bye':
         this.closed = true;
+        if (this._helloTimer) clearTimeout(this._helloTimer);
         this.voiceInbox.clear();
         this.transport.close();
-        this.onEvent({ type: 'close', ended: msg.ended === true, reason: typeof msg.reason === 'string' ? msg.reason : '房主已关闭房间' });
+        this.onEvent({ type: 'close', ended: msg.ended === true, stopRetry: msg.stopRetry === true,
+          reason: typeof msg.reason === 'string' ? msg.reason : '房主已关闭房间' });
         break;
       default:
         break;
@@ -4601,7 +4656,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 </script>
 <script>
 /* 本地声音：预渲染 mp3（报牌名/快捷语音/音效/BGM）经 HTMLAudio 播放，
-   系统朗读仅作素材缺失兜底；录音优先使用 MediaRecorder。
+   系统朗读仅作素材缺失兜底；语音消息优先使用跨平台 WAV。
    iOS WKWebView 内 speechSynthesis 常无声、WebAudio 受静音开关影响，
    媒体播放通道可绕过两者。素材见 js/audio-data.js（tools/gen_audio.py 生成）。 */
 (function (root) {
@@ -4891,8 +4946,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
   }
 
-  // 部分内置浏览器能取到麦克风流但没有 MediaRecorder。此时用 Web Audio
-  // 采集单声道，降采样到 16 kHz，12 秒 WAV 仍低于 512 KB。
+  // 避免安卓录出的 WebM 在部分 iOS 微信中无法解码。12 秒单声道 WAV 不超过 512 KB。
   function pcmRecorder(context, stream) {
     var source = context.createMediaStreamSource(stream);
     var processor = context.createScriptProcessor(2048, 1, 1);
@@ -4942,17 +4996,23 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   // 一次按压只对应一次权限请求。松手后才拿到的流立即关闭。
   function recordVoice(limit, status, notify, send) {
     var devices = root.navigator.mediaDevices;
+    var legacy = root.navigator.getUserMedia || root.navigator.webkitGetUserMedia;
     var Context = root.AudioContext || root.webkitAudioContext;
     if (root.isSecureContext === false) {
       notify('录音需要 HTTPS，请用安全链接打开牌桌');
       return null;
     }
-    if ((!root.MediaRecorder && !Context) || !devices || !devices.getUserMedia) {
-      notify('当前浏览器不支持录音，请在系统浏览器中打开 HTTPS 链接');
+    if ((!root.MediaRecorder && !Context) || (!(devices && devices.getUserMedia) && !legacy)) {
+      notify('当前浏览器不支持录音，请点右上角菜单，用系统浏览器打开');
       return null;
     }
     var stream, recorder, context, finishPCM, tick, timeout, startedAt;
     var chunks = [], size = 0, stopped = false, cancelled = false;
+    function closeContext() {
+      if (!context) return;
+      try { Promise.resolve(context.close()).catch(function () {}); } catch (e) { /* 旧内核没有 close */ }
+      context = null;
+    }
     function release() {
       if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
       stream = null;
@@ -4963,17 +5023,17 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       stopped = true;
       clearTimeout(timeout);
       clearInterval(tick);
+      status(null);
       var pcm;
       try {
         if (finishPCM) pcm = finishPCM();
         if (recorder && recorder.state !== 'inactive') recorder.stop();
       } catch (e) { cancelled = true; notify('停止录音失败'); }
       release();
-      if (context) context.close().catch(function () {});
+      closeContext();
       capturing = false;
       syncAudioSession();
       syncMusic();
-      status(null);
       if (finishPCM && !cancelled) {
         if (pcm) send(pcm, 'audio/wav');
         else notify('没有录到声音，请按住再说话');
@@ -4983,7 +5043,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       if (cancelled) return;
       stop(true);
       var name = error && error.name;
-      if (name === 'NotAllowedError' || name === 'SecurityError') notify('麦克风权限被拒绝，请在系统和浏览器设置中允许录音');
+      if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+        notify(/MicroMessenger/i.test(root.navigator.userAgent || '') ?
+          '麦克风权限被拒绝，请在手机设置中允许微信使用麦克风，再重新打开牌桌' :
+          '麦克风权限被拒绝，请在系统和浏览器设置中允许录音');
+      }
       else if (name === 'NotReadableError') notify('麦克风被占用，请结束通话后重试');
       else if (name === 'NotFoundError') notify('未找到麦克风，请检查设备');
       else notify('录音失败，请在系统浏览器中重试');
@@ -5010,7 +5074,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         try {
           var mime = (recorder.mimeType || chunks[0].type || options.mimeType || '').split(';')[0].trim();
           var blob = new Blob(chunks, { type: mime });
-          var bytes = new Uint8Array(await blob.arrayBuffer());
+          var buffer = blob.arrayBuffer ? await blob.arrayBuffer() : await new Promise(function (resolve, reject) {
+            var reader = new root.FileReader();
+            reader.onload = function () { resolve(reader.result); };
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(blob);
+          });
+          var bytes = new Uint8Array(buffer);
           if (!cancelled) send(bytes, mime);
         } catch (e) { notify('语音处理失败'); }
       };
@@ -5023,8 +5093,17 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         if (!cancelled && !capturing) notify('麦克风已就绪，请重新按住说话');
         return;
       }
-      if (context) finishPCM = pcmRecorder(context, stream);
-      else startMediaRecorder();
+      clearTimeout(timeout);
+      if (context) {
+        try {
+          if (context.state === 'suspended' && root.MediaRecorder) closeContext();
+          else finishPCM = pcmRecorder(context, stream);
+        } catch (e) {
+          closeContext();
+          if (!root.MediaRecorder) throw e;
+        }
+      }
+      if (!finishPCM) startMediaRecorder();
       startedAt = Date.now();
       status('录音 0秒');
       tick = setInterval(function () {
@@ -5037,11 +5116,24 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     syncMusic();
     status('开启话筒');
     try {
-      if (!root.MediaRecorder) {
-        context = new Context();
-        if (context.state === 'suspended') context.resume().catch(fail);
+      if (Context) {
+        try {
+          context = new Context();
+          if (context.state === 'suspended') Promise.resolve(context.resume()).catch(function (err) {
+            if (!stopped && context && !root.MediaRecorder) fail(err);
+          });
+        } catch (err) {
+          closeContext();
+          if (!root.MediaRecorder) throw err;
+        }
       }
-      devices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }).then(ready).catch(fail);
+      timeout = setTimeout(function () {
+        stop(true);
+        notify('未收到麦克风授权，请检查录音权限后再试');
+      }, 15000);
+      var request = devices && devices.getUserMedia ? devices.getUserMedia({ audio: true }) :
+        new Promise(function (resolve, reject) { legacy.call(root.navigator, { audio: true }, resolve, reject); });
+      request.then(ready).catch(fail);
     }
     catch (e) { fail(e); return null; }
     return stop;
@@ -5258,8 +5350,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var AVATAR_KEY = 'ruianmj.avatar.v1';
   var HOST_KEY = 'ruianmj.host.v3';
   var GUEST_KEY = 'ruianmj.guests.v3';
+  var SOLO_KEY = 'ruianmj.solo.v1';
+  var SOLO_HISTORY_KEY = 'ruianmj.soloHistory.v1';
   var HISTORY_KEY = 'ruianmj.history.v1';
-  var KIND_NAMES = { standard: '五搭一对', eightPairs: '八对', threeJokers: '三财神' };
+  var KIND_NAMES = { standard: '五搭一对', allPungs: '碰碰胡', eightPairs: '八对', threeJokers: '三财神' };
 
   function $(id) { return document.getElementById(id); }
 
@@ -5386,7 +5480,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   /* ---------- 运行时 ---------- */
 
   var mode = null;            // 'solo' | 'host' | 'guest'
-  var host = null;            // HostSession（单机与房主共用）
+  var host = null;            // 联机房主暂离时仍保持原连接
+  var solo = null;
+  var soloOwner = null, parkedRecord = null, unsavedSolo = null;
+  var guestClaimSeconds = null;
   var guest = null;           // GuestSession
   var view = null;
   var tenpaiCache = null;
@@ -5409,13 +5506,19 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var flashTimer = null;
   var handStreak = 0;
   var recording = null;
+  var voiceStatusTimer = null;
   var replayTimer = null;
   var guestRoom = null;
+  var reconnecting = false, retryTimer = null, retryCount = 0;
+  var backgroundHost = null, hostRetryTimer = null;
   var matchRecord = null;
   var storageWarning = false;
 
   function readRecord(key) {
-    try { return JSON.parse(window.localStorage.getItem(key)); } catch (e) { return null; }
+    var raw;
+    try { raw = window.localStorage.getItem(key); } catch (e) { return null; }
+    if (raw == null) return null;
+    try { return JSON.parse(raw); } catch (e) { return key === SOLO_KEY ? { invalid: true } : null; }
   }
 
   function writeRecord(key, value) {
@@ -5424,6 +5527,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       else window.localStorage.setItem(key, JSON.stringify(value));
       return true;
     } catch (e) {
+      if (key === SOLO_KEY || key === SOLO_HISTORY_KEY) {
+        $('solo-note').textContent = '本机存储不可用，暂时无法保存。请勿关闭页面。';
+        if (!unsavedSolo) toast('单机存档失败，请检查本机存储');
+        return false;
+      }
       if (key === AVATAR_KEY) return toast('无法保存头像，请检查浏览器存储');
       if (key === HISTORY_KEY) return toast('本机存储不可用，本场战绩未保存');
       if (!storageWarning) toast('本机存储不可用，刷新后可能无法恢复牌局');
@@ -5432,9 +5540,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function saveHost() {
-    if (mode !== 'host' || !host || host.closed) return;
+    if (!host || host.closed) return;
     var data = host.snapshot();
-    data.matchRecord = matchRecord;
+    data.matchRecord = solo ? parkedRecord : matchRecord;
     data.savedAt = Date.now();
     writeRecord(HOST_KEY, data);
   }
@@ -5444,6 +5552,21 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (!data || data.version !== N.NET_VERSION || !Number.isFinite(data.savedAt)) return null;
     var age = Date.now() - data.savedAt;
     return age >= 0 && age < 86400000 ? data : null;
+  }
+
+  function saveSolo() {
+    if (!solo || solo.closed) return false;
+    var data = solo.snapshot();
+    data.matchRecord = matchRecord;
+    data.owner = soloOwner;
+    unsavedSolo = writeRecord(SOLO_KEY, data) ? null : data;
+    return !unsavedSolo;
+  }
+
+  function clearSolo() {
+    if (readRecord(SOLO_KEY) && !writeRecord(SOLO_KEY, null)) return false;
+    unsavedSolo = null;
+    return true;
   }
 
   function guestRooms() {
@@ -5467,6 +5590,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function refreshLobby() {
+    var practice = unsavedSolo || readRecord(SOLO_KEY);
+    $('solo-label').textContent = practice ? '继续单机' : '单机练习';
+    $('btn-solo').classList.toggle('saved', !!practice);
     var live = mode === 'host' && host && host.paused;
     var saved = live ? host : savedHost();
     var rooms = saved && saved.rooms;
@@ -5475,7 +5601,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('btn-restore').textContent = (live ? '返回房间' : '恢复牌局') + (code ? ' ' + code : '');
     var last = guestRooms()[0];
     $('btn-reconnect').classList.toggle('hidden', !last);
-    if (last) $('btn-reconnect').textContent = '重连牌局（房间码 ' + last.code + '）';
+    if (last) $('btn-reconnect').textContent = '返回原桌 ' + last.code;
   }
 
   /* ---------- 通用 UI ---------- */
@@ -5724,20 +5850,26 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var index = N.PHRASES.indexOf(e.text);
       if (index >= 0) audio.phrase(index, e.text);
     } else {
-      var target = session();
-      audio.playVoice(e.bytes, e.mime, function (message) {
-        if (target !== session() || muted) return;
-        toast(message);
-        var button = $('btn-play-message');
-        button.classList.remove('hidden');
-        button.onclick = function () {
-          clearReplay();
-          audio.playVoice(e.bytes, e.mime, toast);
-        };
-        clearTimeout(replayTimer);
-        replayTimer = setTimeout(clearReplay, 15000);
-      });
+      playMessage(e.bytes, e.mime);
     }
+  }
+
+  function playMessage(bytes, mime) {
+    var target = session();
+    function retry(message) {
+      if (target !== session() || muted) return;
+      toast(message);
+      var button = $('btn-play-message');
+      button.classList.remove('hidden');
+      button.onclick = function () {
+        clearReplay();
+        audio.playVoice(bytes, mime, retry);
+      };
+      clearTimeout(replayTimer);
+      replayTimer = setTimeout(clearReplay, 15000);
+    }
+    clearReplay();
+    audio.playVoice(bytes, mime, retry);
   }
 
   function clearReplay() {
@@ -5754,32 +5886,48 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     renderSeat($('seat-' + side), seat, side !== 'top');
   }
 
-  function session() { return mode === 'guest' ? guest : host; }
+  function session() { return mode === 'guest' ? guest : mode === 'solo' ? solo : host; }
+
+  function voiceStatus(text, ms) {
+    clearTimeout(voiceStatusTimer);
+    var panel = $('voice-status');
+    panel.textContent = text || '';
+    panel.classList.toggle('hidden', !text);
+    if (ms) voiceStatusTimer = setTimeout(function () { voiceStatus(''); }, ms);
+  }
 
   function startRecording(ev) {
-    if (recording || ev.button !== 0 || ev.isPrimary === false) return;
+    if (recording || (ev.button != null && ev.button !== 0) || ev.isPrimary === false) return;
     var target = session();
-    if (!target || mode === 'solo' || (mode === 'host' && !target.seats.some(function (s) { return s.remote; }))) {
-      toast('有其他玩家入座后才能发送录音'); return;
-    }
+    if (!target || target.closed || (info && info.paused)) return;
+    var preview = mode === 'solo' || (mode === 'host' && !target.seats.some(function (s) { return s.remote; }));
+    if (preview && muted) { toast('请先恢复声音再试录'); return; }
     if (!audio) { toast('当前浏览器不支持录音'); return; }
-    if (info && info.paused) return;
     if (mode === 'guest' && target.seat === null) { toast('请等待入座后再说话'); return; }
     var button = $('btn-record');
     var stop = audio.recordVoice(N.VOICE_LIMIT, function (label) {
       button.textContent = label || '按住说话';
       button.classList.toggle('recording', !!label);
+      voiceStatus(!label ? '' : label === '开启话筒' ? '正在开启麦克风，请允许录音' :
+        label + (preview ? ' · 松手试听，仅自己可听' : ' · 松手发送'));
       if (!label) recording = null;
     }, function (message) {
-      if (target === session()) toast(message, 3600);
+      if (target === session() && !recording) voiceStatus(message, 5000);
     }, function (bytes, mime) {
       if (target !== session() || target.closed || (info && info.paused)) return;
+      if (preview) {
+        voiceStatus('正在试听 · 没有发送给其他玩家', 1800);
+        playMessage(bytes, mime);
+        return;
+      }
       if (!target.sendVoice(bytes, mime)) toast('语音发送失败，请检查连接和录音格式');
       else toast('语音已发送', 1400);
     });
     if (stop) {
       recording = { pointer: ev.pointerId, stop: stop };
-      if (button.setPointerCapture) button.setPointerCapture(ev.pointerId);
+      if (button.setPointerCapture && ev.pointerId != null) {
+        try { button.setPointerCapture(ev.pointerId); } catch (e) { /* 在 document 上接收松手 */ }
+      }
     }
   }
 
@@ -5804,18 +5952,23 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     button.addEventListener('pointerdown', startRecording);
     function finish(ev) {
       if (recording && ev.pointerId === recording.pointer) {
-        recording.stop(ev.type === 'pointercancel' || ev.type === 'lostpointercapture');
+        if (ev.type === 'pointerleave' && ev.pointerType === 'touch') return;
+        var cancel = ev.type === 'pointercancel' || ev.type === 'touchcancel' || ev.type === 'lostpointercapture';
+        recording.stop(cancel);
+        if (cancel) voiceStatus('录音已中断，请重新按住说话', 2500);
       }
     }
     ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture'].forEach(function (type) { button.addEventListener(type, finish); });
-    // 手机按钮较小，允许按住时手指轻微漂移。
-    button.addEventListener('pointermove', function (ev) {
-      if (!recording) return;
-      var rect = button.getBoundingClientRect();
-      var pad = ev.pointerType === 'touch' ? 24 : 0;
-      if (ev.clientX < rect.left - pad || ev.clientX > rect.right + pad ||
-          ev.clientY < rect.top - pad || ev.clientY > rect.bottom + pad) finish(ev);
-    });
+    document.addEventListener('pointerup', finish, true);
+    document.addEventListener('pointercancel', finish, true);
+    if (!window.PointerEvent) {
+      button.addEventListener('touchstart', function (ev) {
+        ev.preventDefault();
+        if (ev.touches.length === 1) startRecording(ev);
+      }, { passive: false });
+      button.addEventListener('touchend', finish);
+      button.addEventListener('touchcancel', finish);
+    }
     document.addEventListener('visibilitychange', function () { if (document.hidden && recording) recording.stop(true); });
     window.addEventListener('pagehide', function () { if (recording) recording.stop(true); });
   }
@@ -5868,7 +6021,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function renderDiscards(disc, q) {
     disc.textContent = '';
-    var last = view.lastDiscard;
+    var last = view.phase === 'ended' ? null : view.lastDiscard;
     // 异常长牌河只显示最近四排，计分和听牌统计仍使用完整牌局。
     view.discards[q].slice(-24).forEach(function (tile, index, list) {
       var node = tileEl(tile.type, q === mySeat ? 'xs' : 's');
@@ -6033,7 +6186,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var waiting = info.waitingFor || [];
     $('btn-manual-rejoin').classList.toggle('hidden', !(mode === 'host' && host && host.rooms.manual &&
       info.seatStatus && info.seatStatus.indexOf('held') >= 0));
-    $('held-wait').textContent = waiting.length ? waiting.map(seatName).join('、') + ' 已离线，留桌等待重连' : '';
+    $('held-wait').textContent = waiting.length && !info.paused ?
+      waiting.map(seatName).join('、') + (mode === 'guest' ? ' 已离线' : ' 已离线，留桌等待重连') : '';
   }
 
   function isMyDiscardTurn() {
@@ -6250,7 +6404,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function render() {
-    if (!settings.jade || !view || !view.lastDiscard) $('last-tile').textContent = '';
+    if (!settings.jade || !view || view.phase === 'ended' || !view.lastDiscard) $('last-tile').textContent = '';
     if (!view) {
       $('hint').textContent = mode === 'guest' ? '已连接，等待房主开始游戏…' : '';
       $('table-meta').textContent = '';
@@ -6275,6 +6429,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   /* ---------- 动作分发 ---------- */
 
   function act(a) {
+    if (info && info.paused) return;
     if (mode === 'guest') {
       if (a.kind === 'discard') guest.discard(a.tileType);
       else if (a.kind === 'kong') guest.kong(a.kongKind, a.tileType);
@@ -6282,14 +6437,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       else if (a.kind === 'next') guest.nextHand();
       return;
     }
-    if (host) host.applyAction(mySeat, a);
+    if (session()) session().applyAction(mySeat, a);
   }
 
   function claim(intent) {
+    if (info && info.paused) return;
     stopClaimCountdown();
     curClaimKey = null;
     if (mode === 'guest') guest.claim(intent);
-    else if (host) host.submitClaim(mySeat, intent);
+    else if (session()) session().submitClaim(mySeat, intent);
   }
 
   function onChow(opts) {
@@ -6337,7 +6493,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function startClaimCountdown() {
     stopClaimCountdown();
-    claimDeadline = Date.now() + (mode === 'host' ? host.claimSeconds : settings.claimSeconds) * 1000;
+    var seconds = mode === 'guest' ? guestClaimSeconds : session() && session().claimSeconds;
+    claimDeadline = Date.now() + (seconds || settings.claimSeconds) * 1000;
     var tick = function () {
       var left = Math.max(0, Math.ceil((claimDeadline - Date.now()) / 1000));
       var node = $('claim-timer');
@@ -6353,7 +6510,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function schedule() {
     if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
-    if (info && info.paused) {
+    if ((info && info.paused) || (solo && (document.hidden || $('modal-solo').open))) {
       stopClaimCountdown();
       curClaimKey = null;
       return;
@@ -6366,23 +6523,25 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       curClaimKey = null;
       stopClaimCountdown();
     }
-    if (mode === 'guest' || !host) return;
-    var pend = host.pending();
+    var game = session();
+    if (mode === 'guest' || !game) return;
+    var pend = game.pending();
     if (pend === 'draw') {
-      var t = host.state.turn;
-      stepTimer = setTimeout(stepOnce, host.isAI(t) ? AI_DELAY : DRAW_DELAY);
+      var t = game.state.turn;
+      stepTimer = setTimeout(stepOnce, game.isAI(t) ? AI_DELAY : DRAW_DELAY);
     } else if (pend === 'ai') {
       // 碰、吃和被索走的弃牌可能在同一帧送达，留出报牌和索牌语音的位置。
-      var claimed = !host.state.lastDraw && host.state.melds[host.state.turn].length > 0;
+      var claimed = !game.state.lastDraw && game.state.melds[game.state.turn].length > 0;
       stepTimer = setTimeout(stepOnce, claimed ? AI_AFTER_CLAIM : AI_DELAY);
     }
   }
 
   function stepOnce() {
     stepTimer = null;
-    if (!host) return;
-    var r = host.step();
-    if (r && r.kind === 'discard' && host.isAI(r.p)) {
+    var game = session();
+    if (!game || mode === 'guest') return;
+    var r = game.step();
+    if (r && r.kind === 'discard' && game.isAI(r.p)) {
       addLog(seatName(r.p) + ' 打出 ' + E.typeName(r.tileType));
     }
     if (!r) {
@@ -6399,6 +6558,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function setView(v, i) {
+    if (mode === 'solo' && v.phase !== 'ended') saveSolo();
     if (mode === 'host' && host) {
       saveHost();
       renderHostSeats();
@@ -6408,8 +6568,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     playChanges(view, v);
     view = v;
     info = i || {};
-    if (info.paused && recording) recording.stop(true);
-    $('room-paused').classList.toggle('hidden', mode !== 'guest' || !info.paused);
+    if (mode === 'guest') {
+      if (reconnecting) stopReconnect();
+      showRoomWait(!!info.paused);
+    }
     mySeat = v.p;
     if (selected != null) {
       var selTile = null;
@@ -6432,6 +6594,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (r.tianhu) return '天胡';
     if (r.dihu) return '地胡';
     if (r.kongDraw) return '杠上开花';
+    if (r.kind === 'allPungs') return KIND_NAMES.allPungs;
     return r.selfDraw ? '自摸' : '点炮胡';
   }
 
@@ -6443,7 +6606,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     function validNames(names) {
       return Array.isArray(names) && names.length === 4 && names.every(function (n) { return typeof n === 'string'; });
     }
-    if (!m || !Array.isArray(m.hands) || !m.hands.length || m.hands.length > 16 ||
+    if (!m || !Array.isArray(m.hands) || !m.hands.length || (!m.solo && m.hands.length > 16) ||
         !m.hands.every(function (h, i) {
           return h === null || (h && h.no === i + 1 && validNames(h.names) && typeof h.method === 'string' &&
             (h.winner === null || [0, 1, 2, 3].indexOf(h.winner) >= 0) && fourScores(h.payments) && fourScores(h.scores));
@@ -6452,38 +6615,47 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       fourScores(m.ranking) && m.ranking.join() === ranking(m.scores).join());
   }
 
-  function loadHistory() {
-    var list = readRecord(HISTORY_KEY);
+  function loadHistory(key) {
+    var list = readRecord(key || HISTORY_KEY);
     if (!Array.isArray(list)) return [];
     return list.filter(function (m) {
       return validMatchRecord(m) && m.endedAt != null;
     }).sort(function (a, b) { return b.endedAt - a.endedAt; });
   }
 
+  function recordNames(names) {
+    return names.map(function (name, seat) {
+      return info && info.ai && info.ai[seat] ? '电脑' + (seat + 1) : name;
+    });
+  }
+
+  function finishRecord(record, players, scores) {
+    record.endedAt = Date.now();
+    record.names = players;
+    record.scores = scores.slice();
+    record.ranking = ranking(scores);
+    var key = record.solo ? SOLO_HISTORY_KEY : HISTORY_KEY;
+    return writeRecord(key, [record].concat(loadHistory(key)).slice(0, 20));
+  }
+
   function recordSettlement(r, names, payments, scores) {
     var no = r.matchPlayed;
-    if (!Number.isInteger(no) || no < 1 || !Number.isInteger(r.matchHands) || no > r.matchHands ||
-        no > 16 || !fourScores(payments) || !fourScores(scores)) return;
+    if (!Number.isInteger(no) || no < 1 || !fourScores(payments) || !fourScores(scores)) return;
+    if (!solo && (!Number.isInteger(r.matchHands) || no > r.matchHands || no > 16)) return;
     var matchNo = view && view.matchNo || 1;
     if (!matchRecord || matchRecord.matchNo !== matchNo) {
       matchRecord = { matchNo: matchNo, hands: [] };
+      if (solo) matchRecord.solo = true;
     }
     // 恢复牌局和客人重连时会重发当前结算。按大局内局号覆盖，已入榜的大局不再写入。
     if (matchRecord.endedAt != null) return;
-    var players = names.map(function (name, seat) {
-      return info && info.ai && info.ai[seat] ? '电脑' + (seat + 1) : name;
-    });
+    var players = recordNames(names);
     matchRecord.hands[no - 1] = {
       no: no, winner: r.type === 'draw' ? null : r.winner, method: handMethod(r),
       payments: payments.slice(), scores: scores.slice(), names: players
     };
-    if (r.matchOver && no === r.matchHands) {
-      matchRecord.endedAt = Date.now();
-      matchRecord.names = players;
-      matchRecord.scores = scores.slice();
-      matchRecord.ranking = ranking(scores);
-      writeRecord(HISTORY_KEY, [matchRecord].concat(loadHistory()).slice(0, 20));
-    }
+    if (solo) return saveSolo();
+    if (r.matchOver && no === r.matchHands) finishRecord(matchRecord, players, scores);
     // 只附在本机的恢复信息上，不放入引擎 state 或发往对端的消息。
     if (mode === 'host') saveHost();
     if (mode === 'guest' && guestRoom) rememberGuest(guestRoom.token);
@@ -6512,13 +6684,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function openHistory() {
     var list = $('history-list');
-    var records = loadHistory();
+    var records = loadHistory().concat(loadHistory(SOLO_HISTORY_KEY)).sort(function (a, b) {
+      return b.endedAt - a.endedAt;
+    });
     list.textContent = '';
     if (!records.length) list.appendChild(el('p', 'history-empty', '还没有战绩，打完一个大局后会记录在这里'));
     records.forEach(function (m) {
       var seat = m.ranking[0];
       var item = el('button', 'history-item');
-      item.appendChild(el('span', 'history-time', matchDate(m) + ' · ' + m.hands.length + ' 局'));
+      item.appendChild(el('span', 'history-time', (m.solo ? '单机 · ' : '') + matchDate(m) + ' · ' + m.hands.length + ' 局'));
       item.appendChild(el('strong', null, '冠军 ' + m.names[seat]));
       item.appendChild(el('b', null, signed(m.scores[seat]) + ' 分'));
       item.appendChild(el('span', 'history-players', m.names.join(' · ')));
@@ -6545,10 +6719,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function showHistoryDetail(m, item) {
     historyItem = item;
     var modal = $('modal-history');
-    modal.classList.toggle('from-table', !item);
+    modal.classList.toggle('from-table', !item && $('screen-table').classList.contains('active'));
     $('history-list').classList.add('hidden');
     $('btn-history-back').classList.toggle('hidden', !item);
-    $('history-title').textContent = '本场战绩';
+    $('history-title').textContent = m.solo ? '单机结算' : '本场战绩';
     $('history-meta').textContent = matchDate(m) + ' · ' + m.hands.length + ' 局';
     var body = $('history-detail');
     body.textContent = '';
@@ -6637,7 +6811,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       $('settle-method').textContent = '牌墙摸完无人胡牌。' + (kl.length ? '杠分保留' : '');
     } else {
       $('settle-title').textContent = player(r.winner) + ' 胡牌';
-      $('settle-method').textContent = (r.selfDraw ? '自摸 · 三家各付 ' :
+      $('settle-method').textContent = (r.selfDraw ? handMethod(r) + ' · 三家各付 ' :
         (r.robbedKong ? '抢杠胡 · 补杠者付 ' : '点炮 · 点炮者付 ')) + r.amount + ' 分';
       if (!r.selfDraw) details.appendChild(el('div', 'settle-line',
         (r.robbedKong ? '抢杠胡，补杠者：' : '点炮：') + player(r.from)));
@@ -6687,7 +6861,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       grid.appendChild(seat);
     }
     body.appendChild(grid);
-    $('settle-progress').textContent = r.matchOver ? '大局结束（共 ' + r.matchHands + ' 盘）· 最终分数' :
+    $('settle-progress').textContent = solo ? '单机第 ' + r.matchPlayed + ' 局 · 积分累计中' :
+      r.matchOver ? '大局结束（共 ' + r.matchHands + ' 盘）· 最终分数' :
       (r.matchHands > 0 ? '大局进度：第 ' + r.matchPlayed + '/' + r.matchHands + ' 盘' : '');
     $('settle-next').textContent = !r.matchOver && view ? '下局庄家：' + seatName(view.dealer) + ' · 连庄 ' + view.streak : '';
     if (r.matchOver) {
@@ -6719,6 +6894,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }
     if (details.children.length > 1) body.appendChild(details);
     $('btn-next-hand').textContent = r.matchOver ? '开始新大局' : '下一局';
+    $('btn-settle-lobby').textContent = solo ? '退出 / 结算' : '退出';
     $('btn-settle-history').classList.toggle('hidden', !(r.matchOver && matchRecord && matchRecord.endedAt != null));
     $('modal-settle').classList.remove('hidden');
     $('settle-scroll').scrollTop = 0;
@@ -6748,8 +6924,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       mySeat = e.seat;
       if (guestRoom && guestRoom.token !== e.seatToken) matchRecord = null;
       rememberGuest(e.seatToken);
-      if (e.claimSeconds >= 3 && e.claimSeconds <= 30) settings.claimSeconds = e.claimSeconds;
-      addLog('已入座：座位 ' + (e.seat + 1));
+      if (e.claimSeconds >= 3 && e.claimSeconds <= 30) guestClaimSeconds = e.claimSeconds;
+      if (!reconnecting) addLog('已入座：座位 ' + (e.seat + 1));
       render();
     } else if (e.type === 'chat') {
       addLog(e.system ? e.text : (e.name + '：' + e.text));
@@ -6758,10 +6934,64 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     } else if (e.type === 'error') {
       toast(e.message);
     } else if (e.type === 'close') {
+      if (!e.ended && !e.stopRetry && guestRoom && guestRoom.token && view) {
+        reconnecting = true;
+        joinPending = false;
+        info.paused = true;
+        schedule();
+        showRoomWait(true);
+        scheduleReconnect();
+        return;
+      }
       if (e.ended) rememberGuest(null);
       toast(e.reason || '连接已关闭');
       leaveTable();
     }
+  }
+
+  function showRoomWait(waiting) {
+    $('room-paused').classList.toggle('hidden', !waiting);
+    $('table').inert = waiting;
+    $('modal-settle').inert = waiting;
+    if (!waiting) return;
+    if (recording) recording.stop(true);
+    $('modal-phrase').classList.add('hidden');
+    $('modal-chow').classList.add('hidden');
+    $('held-wait').textContent = '';
+  }
+
+  function stopReconnect() {
+    clearTimeout(retryTimer);
+    reconnecting = false;
+    retryCount = 0;
+    joinPending = false;
+  }
+
+  function scheduleReconnect() {
+    clearTimeout(retryTimer);
+    if (!reconnecting || guestRoom.mode === 'manual') return;
+    retryTimer = setTimeout(reconnectGuest, Math.min(15000, 1500 * Math.pow(2, retryCount++)));
+  }
+
+  function reconnectGuest() {
+    if (!reconnecting || joinPending || guestRoom.mode === 'manual') return;
+    clearTimeout(retryTimer);
+    var local = guestRoom.mode === 'localtab', t;
+    try {
+      t = local ? new N.LocalTabTransport({ role: 'guest', room: guestRoom.code, joinTimeout: 6000 }) :
+        new N.PeerJsTransport({ role: 'guest', roomCode: guestRoom.code });
+    } catch (err) { scheduleReconnect(); return; }
+    var seq = beginJoin(t);
+    t.onClose(function () {
+      if (!joinCurrent(seq, t) || !joinPending || (guest && guest.transport === t)) return;
+      joinPending = false;
+      scheduleReconnect();
+    });
+    t.onOpen(function () {
+      if (!joinCurrent(seq, t)) return;
+      startGuestSession(t);
+    });
+    if (!local) t.connect().catch(function () { t.close(); });
   }
 
   /* ---------- 开局 / 离桌 ---------- */
@@ -6838,8 +7068,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function resetRuntime() {
+    guestClaimSeconds = null;
     clearReplay();
-    $('room-paused').classList.add('hidden');
+    voiceStatus('');
+    showRoomWait(false);
     if (recording) recording.stop(true);
     bubbles.forEach(function (b) { if (b) clearTimeout(b.timer); });
     bubbles = [];
@@ -6868,6 +7100,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function closeSessions(dissolve) {
+    stopReconnect();
+    backgroundHost = null;
+    clearTimeout(hostRetryTimer);
     hostLocalSeq += 1;
     if (host) { try { host.close(host.paused && !dissolve); } catch (e) { /* ignore */ } }
     if (guest) { try { guest.close(); } catch (e) { /* ignore */ } }
@@ -6887,6 +7122,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function leaveTable() {
+    if (solo) {
+      $('solo-score').textContent = '第 ' + solo.state.handNo + ' 局 · 我的总分 ' + signed(solo.state.scores[0]);
+      $('solo-note').textContent = unsavedSolo ? '存储不可用，仅当前页面能继续。请勿刷新或关页。' :
+        '牌局和积分保存在本机，随时可以继续。';
+      $('btn-solo-save').textContent = unsavedSolo ? '暂回大厅' : '保存回大厅';
+      $('modal-solo').showModal();
+      schedule();
+      return;
+    }
     if (mode === 'host' && (host.state.phase !== 'idle' || Object.keys(host.rooms).length)) {
       var modal = $('modal-leave');
       modal.classList.toggle('from-table', $('screen-table').classList.contains('active'));
@@ -6905,6 +7149,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function pauseRoom() {
     $('modal-leave').close();
+    backgroundHost = null;
     if (recording) recording.stop(true);
     host.setPaused(true);
     releaseLandscape();
@@ -6914,9 +7159,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function restoreRoom(event) {
     if (mode === 'host' && host && host.paused) {
+      backgroundHost = null;
       if (host.state.phase === 'idle') showScreen('host');
       else enterTable(event);
       host.setPaused(false);
+      if (host.state.phase === 'ended' && $('modal-settle').classList.contains('hidden')) {
+        showSettle({ result: host.state.result, kongLog: host.state.kongLog, names: host.names(), scores: host.state.scores });
+      }
+      if (host.rooms.peerjs) hostCreatePeerRoom();
       return;
     }
     var saved = savedHost();
@@ -6941,21 +7191,71 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function startSolo(event) {
-    closeSessions();
-    resetRuntime();
-    mode = 'solo';
-    mySeat = 0;
-    $('mode-tag').textContent = '单机';
-    host = new N.HostSession({
-      settings: engineSettings(),
+    if (solo || (host && !host.paused) || guest) return;
+    var saved = unsavedSolo || readRecord(SOLO_KEY);
+    var opts = {
+      settings: Object.assign(engineSettings(), { matchHands: 0 }),
       claimSeconds: settings.claimSeconds,
       hostName: myName(),
       avatar: avatar,
       onLocal: setView,
       onEvent: onHostEvent
-    });
+    };
+    var practice;
+    try {
+      practice = saved ? N.HostSession.restore(saved, opts) : new N.HostSession(opts);
+      if (saved && (practice.hostSeat !== 0 || Object.keys(practice.rooms).length ||
+          ![1, 2, 3].every(function (p) { return practice.isAI(p); }) ||
+          practice.state.phase === 'idle' || practice.state.settings.matchHands !== 0 ||
+          (practice.state.matchPlayed && (!validMatchRecord(saved.matchRecord) ||
+            !saved.matchRecord.solo || saved.matchRecord.endedAt != null ||
+            saved.matchRecord.hands.length !== practice.state.matchPlayed)))) throw Error('单机存档无效');
+    } catch (e) {
+      if (window.confirm('单机存档无法读取。要解散这场练习吗？联机房间不受影响。')) {
+        clearSolo();
+        refreshLobby();
+      }
+      return;
+    }
+    // 只切换当前牌桌。暂离的联机房主仍处理原房间的入座、断线和保桌。
+    parkedRecord = host ? matchRecord : null;
+    resetRuntime();
+    solo = practice;
+    soloOwner = Date.now() + '-' + Math.random();
+    mode = 'solo';
+    mySeat = 0;
+    if (saved && saved.state.matchPlayed) matchRecord = saved.matchRecord;
     enterTable(event);
-    host.startHand();
+    if (saved) solo.resume();
+    else solo.startHand();
+  }
+
+  function leaveSolo() {
+    $('modal-solo').close();
+    releaseLandscape();
+    solo.close();
+    solo = null;
+    soloOwner = null;
+    resetRuntime();
+    mode = host ? 'host' : null;
+    matchRecord = parkedRecord;
+    parkedRecord = null;
+    showScreen('lobby');
+  }
+
+  function settleSolo() {
+    if (!solo || !window.confirm('按当前总分结束单机练习并记入战绩？未打完的这一局只计已产生的杠分。')) return;
+    var s = solo.state, players = recordNames(solo.names());
+    var record = { solo: true, hands: matchRecord ? matchRecord.hands.slice() : [] };
+    if (s.phase !== 'ended' && (s.kongLog.length || !record.hands.length)) {
+      var last = record.hands[record.hands.length - 1];
+      var payments = s.scores.map(function (score, p) { return score - (last ? last.scores[p] : 0); });
+      record.hands.push({ no: s.handNo, winner: null, method: '中途结算', names: players,
+        payments: payments, scores: s.scores.slice() });
+    }
+    if (!finishRecord(record, players, s.scores) || !clearSolo()) return;
+    leaveSolo();
+    showHistoryDetail(record);
   }
 
   /* ---------- 房主建房页 ---------- */
@@ -7124,8 +7424,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       claimSeconds: settings.claimSeconds,
       hostName: myName(),
       avatar: avatar,
-      onLocal: setView,
-      onEvent: onHostEvent
+      onLocal: function (v, i) {
+        if (solo) { saveHost(); renderHostSeats(); }
+        else setView(v, i);
+      },
+      onEvent: function (e) { if (!solo) onHostEvent(e); }
     };
     try { host = snapshot ? N.HostSession.restore(snapshot, opts) : new N.HostSession(opts); }
     catch (e) { toast('上次牌局无法恢复，快照无效'); return; }
@@ -7196,6 +7499,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       toast('PeerJS 连接关闭：' + (reason || ''));
       $('host-peer-status').className = 'status err';
       $('host-peer-status').textContent = '房间连接已关闭（' + (reason || '') + '），请重新创建房间';
+      if (owner.rooms.peerjs) {
+        $('host-peer-status').textContent = '房间已保留，正在恢复原房号…';
+        clearTimeout(hostRetryTimer);
+        hostRetryTimer = setTimeout(function () {
+          if (host === owner && !owner.closed) hostCreatePeerRoom();
+        }, 6000);
+      }
       renderHostSeats();
     });
   }
@@ -7205,7 +7515,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   /* 本机双标签：同一时刻只保留一个监听传输；客人入座后补开监听迎接下一位，
    * 监听在入座前关闭（如客人重复点击加入作废了旧连接）则重新监听。 */
   function armLocalHost(room, seq) {
-    if (seq !== hostLocalSeq || mode !== 'host' || !host) return;
+    if (seq !== hostLocalSeq || !host || host.closed) return;
     var t;
     try { t = new N.LocalTabTransport({ role: 'host', room: room }); } catch (err) {
       $('host-local-status').className = 'status err';
@@ -7297,27 +7607,30 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function startGuestSession(transport) {
     if (guestTransport && guestTransport !== transport) return;
     guestTransport = transport;
+    var restoring = reconnecting;
     var kind = transport instanceof N.ManualTransport ? 'manual' : transport.room ? 'localtab' : 'peerjs';
     var code = transport.room || transport.roomCode;
-    guestRoom = code ? { mode: kind, code: code } : null;
-    var saved = guestRooms().find(function (r) { return r.mode === kind && r.code === code; });
-    if (saved) {
+    if (!restoring) guestRoom = code ? { mode: kind, code: code } : null;
+    var saved = restoring ? guestRoom : guestRooms().find(function (r) { return r.mode === kind && r.code === code; });
+    if (!restoring && saved) {
       guestRoom.token = saved.token;
       matchRecord = validMatchRecord(saved.matchRecord) ? saved.matchRecord : null;
     }
     mode = 'guest';
-    mySeat = 0;
+    if (!restoring) mySeat = 0;
     $('mode-tag').textContent = '客人';
     var connected = new N.GuestSession({
       transport: transport,
+      resumeOnly: restoring,
       seatToken: saved && saved.token,
       name: myName(),
       avatar: avatar,
-      onView: setView,
-      onEvent: onGuestEvent
+      onView: function (v, i) { if (guestTransport === transport) setView(v, i); },
+      onEvent: function (e) { if (guestTransport === transport) onGuestEvent(e); }
     });
     if (connected.closed) return;
     guest = connected;
+    if (restoring) return;
     enterTable();
     render();
   }
@@ -7478,7 +7791,23 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var room = new URLSearchParams(window.location.search).get('room');
       if (/^\d{6}$/.test(room)) $('lobby-room').value = room;
     }
-    $('btn-solo').addEventListener('click', function (event) { if (canSwitchRoom()) startSolo(event); });
+    $('btn-solo').addEventListener('click', startSolo);
+    $('btn-solo-back').addEventListener('click', function () {
+      $('modal-solo').close();
+      schedule();
+    });
+    $('modal-solo').addEventListener('cancel', function (e) {
+      e.preventDefault();
+      $('btn-solo-back').click();
+    });
+    $('btn-solo-save').addEventListener('click', function () {
+      if (saveSolo() || window.confirm('本机存储不可用，暂回大厅后仍能继续，但刷新或关页会丢失本次进度。继续吗？')) leaveSolo();
+    });
+    $('btn-solo-settle').addEventListener('click', settleSolo);
+    $('btn-solo-end').addEventListener('click', function () {
+      if (solo && window.confirm('解散单机练习？本场牌局和积分将清空，不记入战绩。') &&
+          clearSolo()) leaveSolo();
+    });
     $('btn-history').addEventListener('click', openHistory);
     $('btn-history-back').addEventListener('click', showHistoryList);
     $('btn-history-close').addEventListener('click', closeHistoryModal);
@@ -7488,6 +7817,34 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('btn-leave-cancel').addEventListener('click', function () { $('modal-leave').close(); });
     $('btn-pause').addEventListener('click', pauseRoom);
     $('btn-wait-leave').addEventListener('click', leaveTable);
+    window.addEventListener('online', reconnectGuest);
+    function resumeForeground() {
+      if (document.hidden) return;
+      if (solo) schedule();
+      if (backgroundHost && backgroundHost === host && !host.closed) host.setPaused(false);
+      backgroundHost = null;
+      reconnectGuest();
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) return resumeForeground();
+      if (solo) schedule();
+      // 同设备双标签需要切换标签才能操作，不把这种切换当作房主暂离。
+      if (mode === 'host' && host && !host.paused && !host.closed && !host.rooms.localtab &&
+          host.seats.some(function (s) { return s.remote; })) {
+        backgroundHost = host;
+        host.setPaused(true);
+      }
+    });
+    window.addEventListener('pagehide', function (e) {
+      if (!host || host.closed) return;
+      if (!host.paused) {
+        backgroundHost = host;
+        host.setPaused(true);
+      }
+      saveHost();
+      if (!e.persisted) host.close(true);
+    });
+    window.addEventListener('pageshow', resumeForeground);
     $('btn-dissolve').addEventListener('click', function () {
       if (!window.confirm('确定解散房间？所有人将离桌，这局不能恢复。')) return;
       $('modal-leave').close();
@@ -7501,9 +7858,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       enterJoinScreen(last.mode);
       if (last.mode === 'localtab') { $('join-local-room').value = last.code; joinLocalConnect(); }
       else if (last.mode === 'peerjs') { $('join-peer-room').value = last.code; joinPeerConnect(); }
-      else joinStatus('手动重连需重新交换信令码，请粘贴房主新生成的邀请码');
+      else joinStatus('请粘贴房主新生成的邀请码，再交换应答码');
     });
-    window.addEventListener('storage', function () {
+    window.addEventListener('storage', function (e) {
+      if (solo && e.key === SOLO_KEY && (readRecord(SOLO_KEY) || {}).owner !== soloOwner) {
+        leaveSolo();
+        toast('单机练习已在其他页面更新');
+      }
       if ($('screen-lobby').classList.contains('active')) refreshLobby();
     });
     $('btn-join').addEventListener('click', function (event) {
