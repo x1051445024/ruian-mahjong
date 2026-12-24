@@ -277,7 +277,7 @@ img.avatar { object-fit: cover; }
 .form { display: flex; flex-direction: column; gap: 4px; }
 .form label { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #c9d7b215; font-size: 14px; }
 .form label.check { justify-content: flex-start; padding: 12px 0; }
-.form input, .form select, .mode-box input, textarea {
+.form input, .form select, .mode-box input, #host-ai-count, textarea {
   min-width: 0; padding: 10px 12px; border: 1px solid #adc3a745; border-radius: 9px;
   background: #082d24; color: var(--ink); font-size: 16px;
   -webkit-user-select: text; user-select: text;
@@ -316,6 +316,12 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .slot { padding: 16px; margin-bottom: 12px; border: 1px solid #b5c79d30; border-radius: 14px; background: #15382b80; }
 .slot h4 { margin: 0; color: var(--gold); font-size: 13px; font-weight: 500; }
 .slot .row { margin-top: 10px; }
+.host-options { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.host-options h3 { margin: 0; letter-spacing: 0; }
+.host-options label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+#host-fill-ai { width: 19px; height: 19px; margin: 0; accent-color: var(--gold); }
+#host-ai-option { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 14px; }
+#host-ai-count { width: auto; min-height: 42px; max-width: 72%; padding: 8px; cursor: pointer; }
 .seats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .seats li { display: flex; justify-content: space-between; gap: 8px; padding: 12px; border: 1px solid #adc3a726; border-radius: 10px; background: #0b2e2480; font-size: 12px; }
 .seats li span:first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -675,7 +681,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .settle-match { text-align: right; color: var(--gold-light); }
 #settle-next { margin-top: 4px; color: var(--muted); font-size: 13px; }
 .settle-grid {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   padding: 10px 0; border: 1px solid #d7c48c30; border-radius: 8px; background: #082b2473;
 }
 .settle-seat { display: grid; grid-template-rows: 1fr auto auto; padding: 0 4px; text-align: center; }
@@ -953,7 +959,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 }
 .jade #mode-tag { order: 2; color: #e3fff5; font-weight: 400; }
 .jade #table #table-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
-.jade #table-meta::before { content: '4人桌'; order: -2; width: 43%; }
+.jade #table-meta::before { content: attr(data-players) '人桌'; order: -2; width: 43%; }
 .jade #table-meta span { width: 55%; font-weight: 400; }
 .jade #table-meta span:first-child { width: 43%; }
 .jade #table-meta span:nth-child(3) { order: -1; }
@@ -1234,7 +1240,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 .jade .settle-details summary { padding: 5px 0; }
 .jade #settle-actions { padding: 5px 14px 6px; }
 .jade #settle-title { font-family: var(--brush); color: #ffda78; text-shadow: 2px 2px 1px #851e00; }
-.jade .settle-grid:has(.settle-tiles) { grid-template-columns: 1fr; padding: 0; gap: 2px; background: transparent; border: none; }
+.jade .settle-grid:has(.settle-tiles) { grid-auto-flow: row; grid-template-columns: 1fr; padding: 0; gap: 2px; background: transparent; border: none; }
 .jade .settle-grid .settle-seat:has(.settle-tiles) {
   grid-template-columns: 16% 1fr 8% 13%; grid-template-rows: auto;
   align-items: center; gap: 2px; min-height: calc(var(--h)*.113); padding: 4px 7px;
@@ -1339,7 +1345,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           </button>
         </div>
         <span id="sound-status" role="status"></span>
-        <p class="foot">版本 r60（2026-12-16）</p>
+        <p class="foot">版本 r62（2026-12-19）</p>
       </footer>
     </div>
   </section>
@@ -1435,8 +1441,19 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         <p id="host-local-status" class="status"></p>
       </div>
 
-      <h3>座位状态</h3>
+      <div class="host-options">
+        <h3>座位状态</h3>
+        <label id="host-fill-option"><input id="host-fill-ai" type="checkbox" checked>电脑 AI 补位</label>
+      </div>
+      <label id="host-ai-option" class="hidden">单人开局
+        <select id="host-ai-count" aria-label="AI 对手数量">
+          <option value="1">1 个 AI · 双人桌</option>
+          <option value="2">2 个 AI · 三人桌</option>
+          <option value="3">3 个 AI · 四人桌</option>
+        </select>
+      </label>
       <ul id="host-seats" class="seats"></ul>
+      <p id="host-start-status" class="status" role="status"></p>
       <div class="row">
         <button id="btn-host-start" class="btn primary">开始游戏</button>
         <button id="btn-host-back" class="btn ghost">返回</button>
@@ -2028,6 +2045,15 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function tileCount(state) { return collectTiles(state).length; }
 
+  // 保留四个固定座号，旧存档默认四人。座次可以不连续。
+  var ALL_SEATS = [0, 1, 2, 3];
+  function activeSeats(state) { return state.activeSeats || ALL_SEATS; }
+
+  function nextSeat(state, from) {
+    var seats = activeSeats(state);
+    return seats[(seats.indexOf(from) + 1) % seats.length];
+  }
+
   /* 发牌、定财神、查天胡/三财神 */
   function startHand(state, rng) {
     if (state.phase === 'playing' || state.phase === 'claims') throw new Error('本局尚未结束');
@@ -2065,9 +2091,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     state.indicator = state.wall.splice(dice * 3, 1)[0];
     state.wildTypes = [state.indicator.type];
 
-    var order = [0, 1, 2, 3].map(function (i) { return (state.dealer + i) % 4; });
+    var seats = activeSeats(state);
+    var first = seats.indexOf(state.dealer);
+    var order = seats.slice(first).concat(seats.slice(0, first));
     for (var r = 0; r < 4; r++) {
-      for (var a = 0; a < 4; a++) {
+      for (var a = 0; a < order.length; a++) {
         var p = order[a];
         for (var c = 0; c < 4; c++) state.hands[p].push(state.wall.shift());
       }
@@ -2170,7 +2198,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (any) return state;
     state.phase = 'playing';
     state.claimMode = null;
-    state.turn = (p + 1) % 4;
+    state.turn = nextSeat(state, p);
     state.mustDraw = true;
     state.kongDrawPending = false;
     return state;
@@ -2180,7 +2208,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function claimOptions(state, p) {
     var res = { hu: false, kong: false, pung: false, chow: [] };
-    if (!validSeat(p) || state.phase !== 'claims' || state.claimMode !== 'discard') return res;
+    if (state.phase !== 'claims' || state.claimMode !== 'discard' || !activeSeats(state).includes(p)) return res;
     var ld = state.lastDiscard;
     if (!ld || ld.from === p) return res;
     var t = ld.type;
@@ -2189,7 +2217,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var counts = naturalCounts(state, p);
     if (counts[t] >= 3) res.kong = true;
     if (counts[t] >= 2) res.pung = true;
-    if (state.settings.chowEnabled && p === (ld.from + 1) % 4 && isSuit(t)) {
+    if (state.settings.chowEnabled && p === nextSeat(state, ld.from) && isSuit(t)) {
       var r = rankOf(t);
       var opts = [];
       if (r >= 2 && counts[t - 2] > 0 && counts[t - 1] > 0) opts.push([t - 2, t - 1]);
@@ -2226,7 +2254,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return out;
   }
 
-  /* 杠分立即结算：明杠点杠者付 2 分；补杠三家各付 1 分；暗杠三家各付 2 分 */
+  /* 明杠由点杠者付 2 分，补杠和暗杠由其余在桌玩家各付 1 分和 2 分。 */
   function payKong(state, p, kind, from) {
     if (!state.settings.kongPayments) return;
     var payments = [0, 0, 0, 0];
@@ -2239,7 +2267,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     } else {
       amt = kind === 'an' ? 2 : 1;
       for (i = 0; i < 4; i++) {
-        if (i === p) continue;
+        if (i === p || !activeSeats(state).includes(i)) continue;
         payments[i] = -amt;
         state.scores[i] -= amt;
         state.scores[p] += amt;
@@ -2355,7 +2383,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }
     state.phase = 'playing';
     state.claimMode = null;
-    state.turn = (from + 1) % 4;
+    state.turn = nextSeat(state, from);
     state.mustDraw = true;
     state.kongDrawPending = false;
     return state;
@@ -2453,7 +2481,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       state.streak = winner === state.dealer ? state.streak + 1 : 0;
       state.dealer = winner;
     } else if (state.streak >= 4) {
-      state.dealer = (state.dealer + 1) % 4;
+      state.dealer = nextSeat(state, state.dealer);
       state.streak = 0;
     } else state.streak += 1;
   }
@@ -2537,7 +2565,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function canWin(state, p, ctx) {
     ctx = ctx || {};
-    if (!validSeat(p) || (state.phase !== 'playing' && state.phase !== 'claims')) return null;
+    if (!activeSeats(state).includes(p) || (state.phase !== 'playing' && state.phase !== 'claims')) return null;
     var hand = state.hands[p];
     var melds = state.melds[p];
     var selfDraw = !!ctx.selfDraw;
@@ -2574,7 +2602,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var q;
     if (selfDraw) {
       for (q = 0; q < 4; q++) {
-        if (q === p) continue;
+        if (q === p || !activeSeats(state).includes(q)) continue;
         payments[q] = -amount;
         state.scores[q] -= amount;
         state.scores[p] += amount;
@@ -2638,6 +2666,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     for (var q = 0; q < 4; q++) handCounts.push(state.hands[q].length);
     return {
       p: p,
+      activeSeats: activeSeats(state).slice(),
       phase: state.phase,
       handNo: state.handNo,
       matchPlayed: state.matchPlayed || 0,
@@ -2860,7 +2889,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   var SIGNAL_VERSION = 1;
   /* 联机协议版本：hello/welcome 携带，房主客人不一致时明确提示刷新，避免旧缓存页面静默失败。 */
-  var NET_VERSION = 3;
+  var NET_VERSION = 4;
   var ROOM_PREFIX = 'ruianmj-';
   var PEERJS_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
   /* 自有信令与 TURN 中继（房主服务器，2026-12-13 上线）：房间码先走自有信令，
@@ -3736,6 +3765,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       ? opts.rng
       : E.createRng(opts.seed || ((Date.now() & 0x7fffffff) || 1));
     this.hostSeat = opts.hostSeat == null ? 0 : opts.hostSeat;
+    this.fillAI = opts.fillAI !== false;
+    this.soloAI = 1;
     this.seats = [];
     for (var p = 0; p < 4; p++) this.seats.push({ kind: 'ai', name: 'AI' + (p + 1), transport: null, remote: false });
     this.seats[this.hostSeat] = {
@@ -3759,6 +3790,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   HostSession.prototype.snapshot = function () {
     return JSON.parse(JSON.stringify({
       version: NET_VERSION, rooms: this.rooms, state: this.state, hostSeat: this.hostSeat,
+      fillAI: this.fillAI, soloAI: this.soloAI,
       claimSeconds: this.claimSeconds, claimSeats: this.claimSeats, intents: this.intents,
       revision: this.revision, sequence: this.sequence,
       seats: this.seats.map(function (s) {
@@ -3767,9 +3799,14 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     }));
   };
 
+  // 旧版房间可以恢复，重新连接时双方仍须使用相同的联机协议。
+  HostSession.supportsSnapshot = function (d) {
+    return record(d) && (d.version === 3 || d.version === NET_VERSION);
+  };
+
   HostSession.restore = function (snapshot, opts) {
     var d = JSON.parse(JSON.stringify(snapshot));
-    if (!record(d) || d.version !== NET_VERSION || !validSeat(d.hostSeat) || !record(d.rooms) ||
+    if (!HostSession.supportsSnapshot(d) || !validSeat(d.hostSeat) || !record(d.rooms) ||
         !four(d.seats, function (s, p) {
           if (!record(s) || !text(s.name)) return false;
           if (p === d.hostSeat) return s.kind === 'human';
@@ -3779,6 +3816,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         (d.state.phase === 'claims' ? !four(d.intents, function (it) { return it === null || !!normalizeIntent(it); }) : d.intents !== null) ||
         !validView(E.viewFor(d.state, d.hostSeat))) throw new Error('牌局快照无效');
     var h = new HostSession(Object.assign({}, opts, { hostSeat: d.hostSeat, rooms: d.rooms, claimSeconds: d.claimSeconds }));
+    h.fillAI = d.fillAI !== false;
+    if (validAICount(d.soloAI)) h.soloAI = d.soloAI;
     h.seats = d.seats.map(function (s, p) {
       if (p !== d.hostSeat && s.kind === 'human') s.kind = 'held';
       s.avatar = avatarData(s.avatar);
@@ -3807,7 +3846,48 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     this.broadcast();
   };
 
-  HostSession.prototype.isAI = function (p) { return this.seats[p].kind === 'ai'; };
+  HostSession.prototype.setFillAI = function (enabled) {
+    if (this.closed || this.paused || this.state.phase !== 'idle') return false;
+    this.fillAI = !!enabled;
+    this.broadcast();
+    return true;
+  };
+
+  function validAICount(n) { return Number.isInteger(n) && n >= 1 && n <= 3; }
+
+  HostSession.prototype.canChooseAI = function () {
+    return this.state.phase === 'idle' && !this.fillAI && this.seats.every(function (s, p) {
+      return p === this.hostSeat || s.kind === 'ai';
+    }, this);
+  };
+
+  HostSession.prototype.setSoloAI = function (count) {
+    if (this.closed || this.paused || !this.canChooseAI() || !validAICount(count)) return false;
+    this.soloAI = count;
+    this.broadcast();
+    return true;
+  };
+
+  HostSession.prototype.startProblem = function () {
+    if (this.state.phase !== 'idle' || this.fillAI) return '';
+    if (this.seats.some(function (s) { return s.kind === 'held'; })) return '请等待离线玩家重连或移除其座位';
+    return '';
+  };
+
+  // 开局前按当前真人数预览，开局后沿用锁定的座次。
+  HostSession.prototype.playingSeats = function () {
+    if (this.state.activeSeats) return this.state.activeSeats;
+    var seats = [0, 1, 2, 3];
+    if (this.fillAI) return seats;
+    if (this.canChooseAI()) {
+      return seats.filter(function (p) { return (p - this.hostSeat + 4) % 4 <= this.soloAI; }, this);
+    }
+    return seats.filter(function (p) { return this.seats[p].kind !== 'ai'; }, this);
+  };
+
+  HostSession.prototype.isAI = function (p) {
+    return this.seats[p].kind === 'ai' && (this.fillAI || this.playingSeats().includes(p));
+  };
   HostSession.prototype.isHeld = function (p) { return validSeat(p) && this.seats[p].kind === 'held'; };
 
   HostSession.prototype.names = function () {
@@ -3818,7 +3898,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   HostSession.prototype._freeSeat = function () {
     for (var p = 0; p < 4; p++) {
-      if (p !== this.hostSeat && this.isAI(p) && !this.seats[p].locked) return p;
+      if (p !== this.hostSeat && this.seats[p].kind === 'ai' && !this.seats[p].locked) return p;
     }
     return -1;
   };
@@ -3854,6 +3934,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       });
       // 自动重连不能在同号新房或原座已释放时占用别的座位。
       if (msg.resumeOnly && held < 0) return reject('原座位已不在此房间，请联系房主', true);
+      if (held < 0 && self.state.phase !== 'idle') return reject('游戏已开始，不能中途加入', true);
       var p = held >= 0 ? held : self._freeSeat();
       if (p < 0) return reject('房间已满，留桌座位需原令牌重连');
       var old = self.seats[p];
@@ -4035,7 +4116,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   HostSession.prototype.startHand = function () {
     var s = this.state;
     if (this.closed || this.paused || s.phase === 'playing' || s.phase === 'claims') return false;
-    if (s.result && s.result.matchOver) this.seats.forEach(function (st) { delete st.locked; });
+    if (s.phase === 'idle') {
+      if (this.startProblem()) return false;
+      if (!this.fillAI) {
+        s.activeSeats = this.playingSeats();
+        if (!s.activeSeats.includes(s.dealer)) s.dealer = s.activeSeats[0];
+      }
+    }
     E.nextHand(s, this.rng);
     this.intents = null;
     this.claimSeats = [];
@@ -4212,7 +4299,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   HostSession.prototype._infoFor = function (p) {
     var s = this.state;
     var ai = [];
-    for (var q = 0; q < 4; q++) ai.push(this.seats[q].kind === 'ai');
+    for (var q = 0; q < 4; q++) ai.push(this.isAI(q));
     return {
       rob: (s.phase === 'claims' && s.claimMode === 'rob' && !(this.intents && this.intents[p])) ? E.robKongOptions(s, p) : false,
       claimSeats: this.claimSeats.slice(),
@@ -4243,6 +4330,9 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var st = this.seats[p];
       if (st.kind !== 'human') continue;
       var view = E.viewFor(s, p);
+      if (s.phase === 'idle' && !this.fillAI) {
+        view.activeSeats = this.playingSeats();
+      }
       if (this.intents && this.intents[p]) view.claimOptions = { hu: false, kong: false, pung: false, chow: [] };
       var info = this._infoFor(p);
       if (st.remote && st.transport) this._sendTo(p, { type: 'state', view: view, info: info, sequence: sequence, revision: this.revision });
@@ -4278,9 +4368,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     this.broadcast();
   };
 
-  // 仅本地房主可调用。接管锁至本大局结束，踢出立即允许新玩家入座。
+  // 等待时可以腾出空位，开局后只允许房主明确交给电脑接管。
   HostSession.prototype.releaseHeld = function (seat, lockAI) {
     if (this.closed || this.paused || !this.isHeld(seat)) return false;
+    if (!lockAI && this.state.phase !== 'idle') return false;
+    if (lockAI && this.state.phase === 'idle' && !this.fillAI) return false;
     this.seats[seat] = { kind: 'ai', name: 'AI' + (seat + 1), locked: !!lockAI, transport: null, remote: false };
     if (this.intents && this.claimSeats.indexOf(seat) >= 0 && !this.intents[seat]) {
       this.intents[seat] = this._aiIntent(seat);
@@ -4344,6 +4436,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
         !arrayOf(v.myHand, validTile, 18) || !count(v.wallCount) || !count(v.lingCount) ||
         (v.totalDiscards != null && !count(v.totalDiscards)) ||
         !arrayOf(v.legalDiscards, validType, 34) || !record(v.claimOptions) || !record(v.selfKongOptions)) return false;
+    if (v.activeSeats !== undefined) {
+      var seats = v.activeSeats;
+      if (!arrayOf(seats, validSeat, 4) || !seats.includes(v.p) || new Set(seats).size !== seats.length ||
+          (v.phase !== 'idle' && (seats.length < 2 || !seats.includes(v.turn) || !seats.includes(v.dealer)))) return false;
+    }
     if (!four(v.discards, function (a) { return arrayOf(a, validTile, 136); }) ||
         !four(v.melds, function (a) { return arrayOf(a, function (m) {
           return record(m) && ['chow', 'pung', 'kong'].indexOf(m.kind) >= 0 &&
@@ -5549,7 +5646,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function savedHost() {
     var data = readRecord(HOST_KEY);
-    if (!data || data.version !== N.NET_VERSION || !Number.isFinite(data.savedAt)) return null;
+    if (!N.HostSession.supportsSnapshot(data) || !Number.isFinite(data.savedAt)) return null;
     var age = Date.now() - data.savedAt;
     return age >= 0 && age < 86400000 ? data : null;
   }
@@ -5881,8 +5978,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function renderBubbleSeat(seat) {
     if (!view) return;
     if (seat === mySeat) { renderMySeat(); return; }
-    var rel = relSeats();
-    var side = seat === rel.top ? 'top' : seat === rel.left ? 'left' : 'right';
+    var side = ['bottom', 'right', 'top', 'left'][seatPositions(mySeat).indexOf(seat)];
+    if (!side) return;
     renderSeat($('seat-' + side), seat, side !== 'top');
   }
 
@@ -6003,9 +6100,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     return 'AI' + (q + 1);
   }
 
-  function relSeats() {
-    var p = mySeat;
-    return { right: (p + 1) % 4, top: (p + 2) % 4, left: (p + 3) % 4 };
+  function tableSeats() {
+    return (view && view.activeSeats) || [0, 1, 2, 3];
+  }
+
+  // 从本家开始，依次对应下、右、上、左。双人对坐，三人空出对面。
+  function seatPositions(p) {
+    var seats = tableSeats();
+    var i = seats.indexOf(p);
+    var order = seats.slice(i).concat(seats.slice(0, i));
+    if (order.length === 2) return [p, null, order[1], null];
+    if (order.length === 3) return [p, order[1], null, order[2]];
+    return order;
   }
 
   var previewKey = '';
@@ -6015,7 +6121,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (settings.jade && previewKey === key && preview.children.length) return;
     previewKey = key;
     preview.textContent = '';
-    preview.setAttribute('data-side', ['bottom', 'right', 'top', 'left'][(last.from - mySeat + 4) % 4]);
+    preview.setAttribute('data-side', ['bottom', 'right', 'top', 'left'][seatPositions(mySeat).indexOf(last.from)]);
     preview.appendChild(tileEl(last.type, 's'));
   }
 
@@ -6062,8 +6168,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       b.addEventListener('click', fn);
       controls.appendChild(b);
     }
-    button('让 AI 接管', function () { host.releaseHeld(q, true); });
-    button('踢出座位', function () { host.releaseHeld(q, false); });
+    if (host.state.phase === 'idle') {
+      button('移除座位', function () { host.releaseHeld(q, false); });
+    } else {
+      button('让 AI 接管', function () { host.releaseHeld(q, true); });
+    }
     parent.appendChild(controls);
   }
 
@@ -6110,7 +6219,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       });
       var slots = md.kind === 'kong' ? 3 : Math.min(3, md.tiles.length);
       if (settings.jade && md.from != null && md.from !== q && md.kongType !== 'an') {
-        group.setAttribute('data-from', (md.from - q + 4) % 4);
+        group.setAttribute('data-from', seatPositions(q).indexOf(md.from));
       }
       units += slots;
       container.appendChild(group);
@@ -6120,6 +6229,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   function renderSeat(node, q, side) {
     node.textContent = '';
+    if (q == null) { node.className = 'seat hidden'; return; }
     var turn = view.phase === 'playing' && view.turn === q;
     node.className = 'seat' + (side ? ' side' : '') + (turn ? ' turn' : '');
     var head = el('div', 'seat-head');
@@ -6145,6 +6255,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   function renderCenter() {
     var meta = $('table-meta');
     meta.textContent = '';
+    meta.setAttribute('data-players', tableSeats().length);
     var mhTotal = view.settings ? view.settings.matchHands : 0;
     var code = mode === 'guest' ? guestRoom && guestRoom.code : host && (host.rooms.peerjs || host.rooms.localtab || host.rooms.manual);
     $('mode-tag').textContent = mode === 'solo' ? '单机' : code ? '房号 ' + code : '手动联机';
@@ -6158,8 +6269,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('streak').textContent = '连庄 ' + handStreak + ' 局';
     var winds = $('winds');
     winds.textContent = '';
+    var positions = seatPositions(mySeat);
     for (var pos = 0; pos < 4; pos++) {
-      var seat = (mySeat + pos) % 4;
+      var seat = positions[pos];
+      if (seat == null) { winds.appendChild(el('span', 'wind hidden')); continue; }
       winds.appendChild(el('span', 'wind' + (view.turn === seat && view.phase !== 'ended' ? ' active' : ''), '东南西北'[seat]));
     }
 
@@ -6420,10 +6533,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     renderHand();
     renderActions();
     renderTenpai();
-    var rel = relSeats();
-    renderSeat($('seat-top'), rel.top, false);
-    renderSeat($('seat-left'), rel.left, true);
-    renderSeat($('seat-right'), rel.right, true);
+    var positions = seatPositions(mySeat);
+    renderSeat($('seat-top'), positions[2], false);
+    renderSeat($('seat-left'), positions[3], true);
+    renderSeat($('seat-right'), positions[1], true);
   }
 
   /* ---------- 动作分发 ---------- */
@@ -6584,8 +6697,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
 
   /* ---------- 本机战绩 ---------- */
 
-  function ranking(scores) {
-    return [0, 1, 2, 3].sort(function (a, b) { return (scores[b] - scores[a]) || (a - b); });
+  function ranking(scores, seats) {
+    return seats.slice().sort(function (a, b) { return (scores[b] - scores[a]) || (a - b); });
   }
 
   function handMethod(r) {
@@ -6611,8 +6724,11 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
           return h === null || (h && h.no === i + 1 && validNames(h.names) && typeof h.method === 'string' &&
             (h.winner === null || [0, 1, 2, 3].indexOf(h.winner) >= 0) && fourScores(h.payments) && fourScores(h.scores));
         })) return false;
+    var seats = m.activeSeats || [0, 1, 2, 3];
+    if (!Array.isArray(seats) || seats.length < 2 || new Set(seats).size !== seats.length ||
+        !seats.every(function (p) { return Number.isInteger(p) && p >= 0 && p < 4; })) return false;
     return m.endedAt == null || (Number.isFinite(m.endedAt) && validNames(m.names) && fourScores(m.scores) &&
-      fourScores(m.ranking) && m.ranking.join() === ranking(m.scores).join());
+      Array.isArray(m.ranking) && m.ranking.every(Number.isInteger) && m.ranking.join() === ranking(m.scores, seats).join());
   }
 
   function loadHistory(key) {
@@ -6633,7 +6749,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     record.endedAt = Date.now();
     record.names = players;
     record.scores = scores.slice();
-    record.ranking = ranking(scores);
+    record.activeSeats = tableSeats().slice();
+    record.ranking = ranking(scores, record.activeSeats);
     var key = record.solo ? SOLO_HISTORY_KEY : HISTORY_KEY;
     return writeRecord(key, [record].concat(loadHistory(key)).slice(0, 20));
   }
@@ -6695,7 +6812,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       item.appendChild(el('span', 'history-time', (m.solo ? '单机 · ' : '') + matchDate(m) + ' · ' + m.hands.length + ' 局'));
       item.appendChild(el('strong', null, '冠军 ' + m.names[seat]));
       item.appendChild(el('b', null, signed(m.scores[seat]) + ' 分'));
-      item.appendChild(el('span', 'history-players', m.names.join(' · ')));
+      var seats = m.activeSeats || [0, 1, 2, 3];
+      item.appendChild(el('span', 'history-players', seats.map(function (p) { return m.names[p]; }).join(' · ')));
       item.addEventListener('click', function () { showHistoryDetail(m, item); });
       list.appendChild(item);
     });
@@ -6739,7 +6857,10 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var table = el('table', 'history-table');
     table.appendChild(el('caption', null, '逐局收支（含杠分） / 累计分'));
     var head = el('tr');
-    ['局', '胡牌'].concat(m.names).forEach(function (name) { head.appendChild(el('th', null, name)); });
+    var seats = m.activeSeats || [0, 1, 2, 3];
+    ['局', '胡牌'].concat(seats.map(function (p) { return m.names[p]; })).forEach(function (name) {
+      head.appendChild(el('th', null, name));
+    });
     table.appendChild(el('thead')).appendChild(head);
     var rows = table.appendChild(el('tbody'));
     for (var i = 0; i < m.hands.length; i++) {
@@ -6747,12 +6868,13 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       var row = rows.appendChild(el('tr'));
       row.appendChild(el('th', null, i + 1));
       if (!h) {
-        row.appendChild(el('td', null, '未收到结算')).colSpan = 5;
+        row.appendChild(el('td', null, '未收到结算')).colSpan = seats.length + 1;
         continue;
       }
       var win = row.appendChild(el('td', null, h.winner == null ? h.method : h.names[h.winner]));
       if (h.winner != null) win.appendChild(el('small', null, h.method));
-      for (var q = 0; q < 4; q++) {
+      for (var j = 0; j < seats.length; j++) {
+        var q = seats[j];
         var pay = h.payments[q];
         var cell = row.appendChild(el('td', pay > 0 ? 'pos' : (pay < 0 ? 'neg' : null), signed(pay)));
         cell.appendChild(el('small', null, signed(h.scores[q])));
@@ -6803,6 +6925,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var names = evt.names || (info && info.names) || [];
     if (!r) return;
     function player(q) { return names[q] || ('玩家' + (q + 1)); }
+    var seats = tableSeats();
     var kl = evt.kongLog || [];
     var details = el('details', 'settle-details');
     details.appendChild(el('summary', null, '查看明细'));
@@ -6811,7 +6934,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       $('settle-method').textContent = '牌墙摸完无人胡牌。' + (kl.length ? '杠分保留' : '');
     } else {
       $('settle-title').textContent = player(r.winner) + ' 胡牌';
-      $('settle-method').textContent = (r.selfDraw ? handMethod(r) + ' · 三家各付 ' :
+      var payer = seats.length === 2 ? '对家付 ' : seats.length === 3 ? '两家各付 ' : '三家各付 ';
+      $('settle-method').textContent = (r.selfDraw ? handMethod(r) + ' · ' + payer :
         (r.robbedKong ? '抢杠胡 · 补杠者付 ' : '点炮 · 点炮者付 ')) + r.amount + ' 分';
       if (!r.selfDraw) details.appendChild(el('div', 'settle-line',
         (r.robbedKong ? '抢杠胡，补杠者：' : '点炮：') + player(r.from)));
@@ -6836,7 +6960,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var scores = fourScores(r.matchScores) ? r.matchScores : evt.scores || (view && view.scores) || [0, 0, 0, 0];
     var payments = r.handPayments || r.payments;
     recordSettlement(r, [0, 1, 2, 3].map(player), payments, scores);
-    for (var q = 0; q < 4; q++) {
+    for (var j = 0; j < seats.length; j++) {
+      var q = seats[j];
       var seat = el('div', 'settle-seat');
       seat.appendChild(el('div', null, player(q) + (q === r.dealer ? '（庄）' : '')));
       if (settings.jade && view.phase === 'ended' && Array.isArray(view.finalTiles) && Array.isArray(view.finalTiles[q])) {
@@ -6867,8 +6992,8 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     $('settle-next').textContent = !r.matchOver && view ? '下局庄家：' + seatName(view.dealer) + ' · 连庄 ' + view.streak : '';
     if (r.matchOver) {
       var ranks = el('div', 'settle-ranks');
-      var order = ranking(scores);
-      for (var oi = 0; oi < 4; oi++) {
+      var order = ranking(scores, seats);
+      for (var oi = 0; oi < order.length; oi++) {
         var oq = order[oi];
         ranks.appendChild(el('div', null, '第 ' + (oi + 1) + ' 名 ' + player(oq) + '：' + scores[oq] + ' 分'));
       }
@@ -7264,14 +7389,33 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     var ul = $('host-seats');
     ul.textContent = '';
     if (!host) return;
+    var waiting = host.state.phase === 'idle';
+    var problem = host.startProblem();
+    $('host-fill-option').classList.toggle('hidden', !waiting);
+    $('host-fill-ai').checked = host.fillAI;
+    $('host-fill-ai').disabled = !waiting;
+    var single = host.canChooseAI();
+    $('host-ai-option').classList.toggle('hidden', !single);
+    $('host-ai-count').disabled = !single;
+    $('host-ai-count').value = String(host.soloAI);
+    $('btn-host-start').disabled = !!problem;
+    $('btn-host-start').textContent = waiting ? '开始游戏' : '返回牌桌';
+    var count = host.seats.filter(function (s) { return s.kind === 'human'; }).length;
+    var summary = host.fillAI && count < 4 ? '电脑将补齐至 4 人' : count + ' 人对局';
+    if (single) summary = '牌友加入后改为纯真人对局';
+    $('host-start-status').textContent = waiting ? problem || summary + ' · 开局后锁定座位' : '游戏已开始，仅限原玩家重连';
     for (var p = 0; p < 4; p++) {
       var li = el('li');
       var st = host.seats[p];
-      var label = st.kind === 'ai' ? (st.locked ? 'AI 接管' : 'AI 补位') : host.isHeld(p) ? '离线留桌' : (st.remote ? '已连接' : '房主');
+      var vacant = st.kind === 'ai' && !host.isAI(p);
+      var label = host.isHeld(p) ? '离线留桌' : (st.remote ? '已连接' : '房主');
+      if (host.isAI(p)) label = st.locked ? 'AI 接管' : 'AI 补位';
+      if (single && host.isAI(p)) label = 'AI 对手';
+      if (vacant) label = waiting ? '等待加入' : '未使用';
       if (st.remote) li.className = 'on';
       var player = el('span');
       if (st.avatar) player.appendChild(photo(st.avatar, 'seat-photo'));
-      player.appendChild(el('span', null, '座位 ' + (p + 1) + '：' + st.name));
+      player.appendChild(el('span', null, '座位 ' + (p + 1) + '：' + (vacant ? '空位' : st.name)));
       li.appendChild(player);
       li.appendChild(el('span', null, label));
       heldControls(li, p);
@@ -7437,7 +7581,6 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
     if (snapshot && validMatchRecord(snapshot.matchRecord)) matchRecord = snapshot.matchRecord;
     mySeat = host.hostSeat;
     buildManualSlots();
-    $('btn-host-start').textContent = '开始游戏';
     setInviteReady(false);
     $('host-peer-status').textContent = '';
     $('host-local-status').textContent = '';
@@ -7459,7 +7602,7 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   }
 
   function hostStartGame(event) {
-    if (!host) return;
+    if (!host || host.startProblem()) return;
     $('mode-tag').textContent = '房主';
     enterTable(event);
     if (host.state.phase === 'idle') host.startHand();
@@ -7920,13 +8063,18 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
       inviteRoom(false);
     });
     $('btn-host-local-create').addEventListener('click', hostCreateLocalRoom);
+    $('host-fill-ai').addEventListener('change', function () {
+      if (host) host.setFillAI($('host-fill-ai').checked);
+    });
+    $('host-ai-count').addEventListener('change', function () {
+      if (host) host.setSoloAI(Number($('host-ai-count').value));
+    });
     $('btn-host-start').addEventListener('click', hostStartGame);
     $('btn-host-back').addEventListener('click', leaveTable);
     $('btn-manual-rejoin').addEventListener('click', function () {
       releaseLandscape();
       setHostMode('manual');
       showScreen('host');
-      $('btn-host-start').textContent = '返回牌桌';
     });
 
     $('btn-join-gen').addEventListener('click', joinManualGen);
