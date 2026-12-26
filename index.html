@@ -2894,16 +2894,16 @@ input::placeholder, textarea::placeholder { color: #a8bbaa; opacity: .8; }
   var PEERJS_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
   /* 自有信令与 TURN 中继（房主服务器，2026-12-13 上线）：房间码先走自有信令，
    * 连不上自动回退 PeerJS 公共信令；TURN 解决大陆移动网络 CGNAT 下直连打不通的问题。 */
-  var OWN_BROKER = { host: '116-62-202-150.sslip.io', port: 443, path: '/peerjs', secure: true };
+  var OWN_BROKER = { host: '101.133.239.182', port: 443, path: '/peerjs', secure: true };
   var ICE_SERVERS = [
     { urls: 'stun:stun.miwifi.com:3478' },
     { urls: 'stun:stun.chat.bilibili.com:3478' },
     { urls: 'stun:stun.qq.com:3478' },
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'turn:116.62.202.150:3478?transport=udp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' },
-    { urls: 'turn:116.62.202.150:3478?transport=tcp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' },
-    { urls: 'turns:116-62-202-150.sslip.io:5349?transport=tcp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' }
+    { urls: 'turn:101.133.239.182:3478?transport=udp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' },
+    { urls: 'turn:101.133.239.182:3478?transport=tcp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' },
+    { urls: 'turns:101.133.239.182:5349?transport=tcp', username: 'mahjong', credential: 'w5cJd5OxjL8fmMmKtaPuIsyQfVzG' }
   ];
   var turnServer = null;
 
